@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# Uploaded files (keep structure, ignore content)
+uploads/*.zip
+uploads/*.tar.gz
+results/*.zip
+results/*.tar.gz
+
+# Logs
+*.log
+npm-debug.log*
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# Build outputs
+dist/
+build/
+
+# Backup files
+*.backup
+*.bak
+marketplace.html.backup
+wallets.json.backup
+
+# Test files
+coverage/
+.nyc_output/
+
+# Docker
+.dockerignore

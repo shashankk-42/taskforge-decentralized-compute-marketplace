@@ -1,0 +1,125 @@
+{
+  "transactions": [
+    {
+      "id": "txn-bf18e958-065e-4d2d-a77e-e5407725b1ad",
+      "userId": "user-demo",
+      "type": "credit_purchase",
+      "amount": 100,
+      "status": "completed",
+      "balanceBefore": 500,
+      "balanceAfter": 600,
+      "metadata": {
+        "paymentMethod": "demo",
+        "paymentId": "pay_99e805e3"
+      },
+      "createdAt": "2025-12-03T13:07:36.234Z"
+    },
+    {
+      "id": "txn-d9a8249f-f5b6-48ae-8fbc-d76d9902d36a",
+      "userId": "user-demo",
+      "type": "escrow_lock",
+      "amount": -50,
+      "jobId": "278df77d-274a-4c07-b671-cd85b03caf4f",
+      "status": "locked",
+      "balanceBefore": 600,
+      "balanceAfter": 550,
+      "createdAt": "2025-12-03T13:17:44.808Z"
+    },
+    {
+      "id": "txn-ec2dc52d-ec89-48ba-9f4c-031bae3b03ac",
+      "userId": "user-demo",
+      "type": "escrow_release",
+      "amount": -50,
+      "jobId": "278df77d-274a-4c07-b671-cd85b03caf4f",
+      "status": "completed",
+      "createdAt": "2025-12-03T13:18:07.388Z"
+    },
+    {
+      "id": "txn-9da8a61a-db35-49c7-aff9-17595cdfe4ec",
+      "userId": "lender-rog-4060",
+      "type": "job_payment",
+      "amount": 50,
+      "jobId": "278df77d-274a-4c07-b671-cd85b03caf4f",
+      "status": "completed",
+      "balanceBefore": 0,
+      "balanceAfter": 50,
+      "createdAt": "2025-12-03T13:18:07.389Z"
+    },
+    {
+      "id": "txn-9892b5a4-a18b-4ed8-8a46-2dd23deabf66",
+      "userId": "user-demo",
+      "type": "escrow_lock",
+      "amount": -50,
+      "jobId": "4c7c90c4-98bc-4bc5-8a43-fc4635d3aa37",
+      "status": "locked",
+      "balanceBefore": 550,
+      "balanceAfter": 500,
+      "createdAt": "2025-12-03T13:25:03.312Z"
+    },
+    {
+      "id": "txn-c8a60588-a320-40b6-b573-9b5199f72fa8",
+      "userId": "user-demo",
+      "type": "escrow_release",
+      "amount": -50,
+      "jobId": "4c7c90c4-98bc-4bc5-8a43-fc4635d3aa37",
+      "status": "completed",
+      "createdAt": "2025-12-03T13:25:30.688Z"
+    },
+    {
+      "id": "txn-e6111a20-f244-4122-80d5-ba58f14b81fc",
+      "userId": "lender-rog-4060",
+      "type": "job_payment",
+      "amount": 50,
+      "jobId": "4c7c90c4-98bc-4bc5-8a43-fc4635d3aa37",
+      "status": "completed",
+      "balanceBefore": 50,
+      "balanceAfter": 100,
+      "createdAt": "2025-12-03T13:25:30.688Z"
+    },
+    {
+      "id": "txn-9e60e395-54c6-452d-a823-3c51bb106c94",
+      "userId": "user-demo",
+      "type": "credit_purchase",
+      "amount": 100,
+      "status": "completed",
+      "balanceBefore": 500,
+      "balanceAfter": 600,
+      "metadata": {
+        "paymentMethod": "demo",
+        "paymentId": "pay_9c483868"
+      },
+      "createdAt": "2025-12-03T13:30:57.868Z"
+    },
+    {
+      "id": "txn-573af4d3-cdf2-46c8-aca8-058f6fff9f87",
+      "userId": "user-demo",
+      "type": "escrow_lock",
+      "amount": -50,
+      "jobId": "d30951b3-2981-4665-b057-47eb5a08c69f",
+      "status": "locked",
+      "balanceBefore": 600,
+      "balanceAfter": 550,
+      "createdAt": "2025-12-03T13:33:25.465Z"
+    },
+    {
+      "id": "txn-f8b5cfb7-e410-46e9-a0ba-820cbbe06734",
+      "userId": "user-demo",
+      "type": "escrow_release",
+      "amount": -50,
+      "jobId": "d30951b3-2981-4665-b057-47eb5a08c69f",
+      "status": "completed",
+      "createdAt": "2025-12-03T13:34:13.571Z"
+    },
+    {
+      "id": "txn-4a57e143-3a7e-4a3e-8682-f039eedca705",
+      "userId": "lender-rog-4060",
+      "type": "job_payment",
+      "amount": 50,
+      "jobId": "d30951b3-2981-4665-b057-47eb5a08c69f",
+      "status": "completed",
+      "balanceBefore": 100,
+      "balanceAfter": 150,
+      "createdAt": "2025-12-03T13:34:13.571Z"
+    }
+  ]
+}

@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wallet - TaskForge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #F5F7FA;
+            --card-bg: #FFFFFF;
+            --text-color: #1E293B;
+            --accent-color: #06B6D4;
+            --accent-secondary: #8B5CF6;
+            --accent-hover: #22D3EE;
+            --success-color: #10B981;
+            --danger-color: #EF4444;
+            --border-color: #CBD5E1;
+            --input-bg: #E2E8F0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: #000000;
+            padding: 0.75rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(6, 182, 212, 0.5);
+            height: 56px;
+        }
+
+        .navbar-brand-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #FFFFFF;
+            text-shadow: 0 0 10px rgba(6, 182, 212, 0.4);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #FFFFFF;
+            text-decoration: none;
+            font-weight: 400;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-secondary);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-top: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            color: var(--accent-color);
+            text-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+            margin-bottom: 0.5rem;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-secondary) 100%);
+            border-radius: 15px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            color: white;
+            box-shadow: 0 10px 30px rgba(6, 182, 212, 0.3);
+        }
+
+        .balance-amount {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin: 1rem 0;
+        }
+
+        .balance-details {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .btn-primary {
+            background: white;
+            color: var(--accent-color);
+            margin-top: 1.5rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.4);
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .section-card h2 {
+            color: var(--accent-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .transaction-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .transaction-table th {
+            background: var(--input-bg);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 700;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .transaction-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .transaction-table tr:hover {
+            background: var(--input-bg);
+        }
+
+        .badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .badge-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .badge-pending {
+            background: #FBBF24;
+            color: white;
+        }
+
+        .badge-locked {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 2.5rem;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content h2 {
+            color: var(--accent-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn-secondary {
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div>
+            <a href="home.html" class="navbar-brand-text">TaskForge</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="home.html">Home</a></li>
+            <li><a href="marketplace.html">GPU Marketplace</a></li>
+            <li><a href="borrower.html">Submit Job</a></li>
+            <li><a href="lender.html">Lend GPU</a></li>
+            <li><a href="wallet.html" style="color: var(--accent-color); font-weight: 700;">Wallet</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>💰 My Wallet</h1>
+            <p>Manage your credits and transactions</p>
+        </div>
+
+        <!-- Balance Card -->
+        <div class="balance-card">
+            <div style="font-size: 1.2rem; opacity: 0.9;">Your Balance</div>
+            <div class="balance-amount" id="totalBalance">Loading...</div>
+            <div class="balance-details">
+                <div>
+                    <strong>Available:</strong> <span id="availableBalance">-</span> credits
+                </div>
+                <div>
+                    <strong>In Escrow:</strong> <span id="escrowBalance">-</span> credits
+                </div>
+            </div>
+            <div class="balance-details" style="margin-top: 1rem;">
+                <div>
+                    <strong>Total Earned:</strong> <span id="totalEarned">-</span> credits
+                </div>
+                <div>
+                    <strong>Total Spent:</strong> <span id="totalSpent">-</span> credits
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="openAddCreditsModal()">➕ Add Credits</button>
+        </div>
+
+        <!-- Transaction History -->
+        <div class="section-card">
+            <h2>📜 Transaction History</h2>
+            <div id="transactionsList">
+                <div class="empty-state">Loading transactions...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Credits Modal -->
+    <div id="addCreditsModal" class="modal">
+        <div class="modal-content">
+            <h2>Add Credits</h2>
+            <p style="margin-bottom: 1.5rem; opacity: 0.8;">For MVP, credits are added instantly. In production, this
+                will integrate with Razorpay/PayTM.</p>
+
+            <div class="form-group">
+                <label>Amount (credits)</label>
+                <input type="number" id="creditAmount" placeholder="100" min="1" value="100">
+            </div>
+
+            <div class="form-group">
+                <label>Payment Method</label>
+                <select id="paymentMethod"
+                    style="width: 100%; padding: 0.75rem; border: 2px solid var(--border-color); border-radius: 8px; font-family: 'Orbitron', sans-serif;">
+                    <option value="demo">Demo (Instant)</option>
+                    <option value="upi">UPI (Coming Soon)</option>
+                    <option value="card">Card (Coming Soon)</option>
+                </select>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="addCredits()" style="flex: 1;">Add Credits</button>
+                <button class="btn btn-secondary" onclick="closeAddCreditsModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = `${window.location.origin}/api`;
+        const USER_ID = 'user-demo'; // Default user ID
+
+        // Load wallet balance
+        async function loadWalletBalance() {
+            try {
+                const response = await fetch(`${API_URL}/wallet/balance/${USER_ID}`);
+                const data = await response.json();
+
+                document.getElementById('totalBalance').textContent = `${data.balance + data.escrowBalance} credits`;
+                document.getElementById('availableBalance').textContent = data.balance;
+                document.getElementById('escrowBalance').textContent = data.escrowBalance;
+                document.getElementById('totalEarned').textContent = data.totalEarned || 0;
+                document.getElementById('totalSpent').textContent = data.totalSpent || 0;
+            } catch (error) {
+                console.error('Error loading wallet balance:', error);
+                document.getElementById('totalBalance').textContent = 'Error';
+            }
+        }
+
+        // Load transaction history
+        async function loadTransactions() {
+            try {
+                const response = await fetch(`${API_URL}/wallet/transactions/${USER_ID}`);
+                const data = await response.json();
+
+                const container = document.getElementById('transactionsList');
+
+                if (!data.transactions || data.transactions.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No transactions yet</div>';
+                    return;
+                }
+
+                container.innerHTML = `
+                    <table class="transaction-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Job ID</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.transactions.map(txn => `
+                                <tr>
+                                    <td>${new Date(txn.createdAt).toLocaleString()}</td>
+                                    <td>${formatTransactionType(txn.type)}</td>
+                                    <td style="color: ${txn.amount > 0 ? 'var(--success-color)' : 'var(--danger-color)'}; font-weight: 700;">
+                                        ${txn.amount > 0 ? '+' : ''}${txn.amount} credits
+                                    </td>
+                                    <td><span class="badge badge-${txn.status}">${txn.status}</span></td>
+                                    <td style="font-size: 0.85rem; opacity: 0.7;">${txn.jobId || '-'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (error) {
+                console.error('Error loading transactions:', error);
+                document.getElementById('transactionsList').innerHTML = '<div class="empty-state">Error loading transactions</div>';
+            }
+        }
+
+        function formatTransactionType(type) {
+            const types = {
+                'credit_purchase': '💳 Credit Purchase',
+                'escrow_lock': '🔒 Escrow Lock',
+                'escrow_release': '📤 Escrow Release',
+                'escrow_refund': '↩️ Refund',
+                'job_payment': '💰 Job Payment',
+                'withdrawal_request': '🏦 Withdrawal'
+            };
+            return types[type] || type;
+        }
+
+        // Add credits
+        async function addCredits() {
+            const amount = parseInt(document.getElementById('creditAmount').value);
+            const paymentMethod = document.getElementById('paymentMethod').value;
+
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/wallet/add-credits`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userId: USER_ID,
+                        amount,
+                        paymentMethod
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(`✅ Successfully added ${amount} credits!\nNew balance: ${result.newBalance} credits`);
+                    closeAddCreditsModal();
+                    loadWalletBalance();
+                    loadTransactions();
+                } else {
+                    alert('❌ Error adding credits');
+                }
+            } catch (error) {
+                console.error('Error adding credits:', error);
+                alert('❌ Error adding credits');
+            }
+        }
+
+        function openAddCreditsModal() {
+            document.getElementById('addCreditsModal').classList.add('active');
+        }
+
+        function closeAddCreditsModal() {
+            document.getElementById('addCreditsModal').classList.remove('active');
+        }
+
+        // Close modal on outside click
+        document.getElementById('addCreditsModal').addEventListener('click', (e) => {
+            if (e.target.id === 'addCreditsModal') {
+                closeAddCreditsModal();
+            }
+        });
+
+        // Load data on page load
+        loadWalletBalance();
+        loadTransactions();
+    </script>
+</body>
+
+</html>

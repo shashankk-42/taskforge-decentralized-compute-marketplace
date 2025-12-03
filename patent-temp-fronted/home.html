@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskForge - Decentralized GPU Sharing</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        /* General Styles - Light Theme Conversion (Bright Cyan/Purple) */
+        :root {
+            --bg-color: #F5F7FA;
+            --card-bg: #FFFFFF;
+            --text-color: #1E293B;
+            --accent-color: #06B6D4;
+            --accent-secondary: #8B5CF6;
+            --accent-hover: #22D3EE;
+            --success-color: #10B981;
+            --danger-color: #EF4444;
+            --border-color: #CBD5E1;
+            --input-bg: #E2E8F0;
+            --dark-section-bg: #000000;
+            --dark-section-text: #FFFFFF;
+            --dark-section-accent: #22D3EE;
+            --navbar-height: 56px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #000000;
+            padding: 0.75rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(6, 182, 212, 0.5);
+            backdrop-filter: blur(5px);
+            height: var(--navbar-height);
+        }
+
+        .navbar-logo {
+            height: 40px;
+            width: auto;
+            content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306B6D4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 22h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2z'/%3E%3Cpath d='M10 9l-3 5h6l-3 5'/%3E%3C/svg%3E");
+            filter: drop-shadow(0 0 5px var(--accent-color));
+        }
+
+        .navbar-brand-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--dark-section-text);
+            text-shadow: 0 0 10px rgba(6, 182, 212, 0.4);
+        }
+
+        .navbar-brand-clickable {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--dark-section-text);
+            text-decoration: none;
+            font-weight: 400;
+            transition: color 0.3s ease, text-shadow 0.3s ease;
+            padding: 0.5rem 0;
+            display: block;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-secondary);
+            text-shadow: 0 0 8px rgba(139, 92, 246, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .auth-button {
+            background: var(--accent-secondary);
+            color: var(--text-color);
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: background 0.3s, transform 0.2s;
+            box-shadow: 0 4px 10px rgba(139, 92, 246, 0.4);
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .auth-button:hover {
+            background: #6D28D9;
+            transform: translateY(-2px);
+            color: var(--card-bg);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            /* Centered vertically */
+            align-items: center;
+            padding-top: calc(4rem + var(--navbar-height));
+            padding-bottom: 8rem;
+            /* More padding bottom */
+            background-color: transparent;
+            background-attachment: fixed;
+            color: var(--text-color);
+            position: relative;
+            min-height: 80vh;
+            /* Slightly reduced height */
+            border-bottom: 2px solid rgba(6, 182, 212, 0.2);
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .hero-heading {
+            font-size: 5.5rem;
+            /* Larger font */
+            font-weight: 800;
+            margin: 0 0 2rem 0;
+            padding: 0 20px;
+            max-width: 95%;
+            line-height: 1.1;
+            letter-spacing: -2px;
+        }
+
+        .hero-paragraph {
+            font-size: 1.4rem;
+            max-width: 800px;
+            margin: 0 auto 3rem auto;
+            line-height: 1.6;
+            color: var(--text-color);
+            padding: 0 20px;
+            opacity: 0.9;
+        }
+
+        .highlight-text {
+            color: var(--accent-color);
+            text-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+            display: block;
+            /* Forces new line */
+            margin-top: 0.5rem;
+            font-size: 6rem;
+            /* Even larger for emphasis */
+        }
+
+        /* Hero Buttons */
+        .hero-buttons {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-hero-primary {
+            background: var(--accent-color);
+            color: var(--text-color);
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 8px 25px rgba(6, 182, 212, 0.4);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-hero-primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(6, 182, 212, 0.6);
+        }
+
+        .btn-hero-secondary {
+            background: transparent;
+            color: var(--text-color);
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-decoration: none;
+            border: 2px solid var(--accent-secondary);
+            transition: background 0.3s, color 0.3s;
+            cursor: pointer;
+        }
+
+        .btn-hero-secondary:hover {
+            background: var(--accent-secondary);
+            color: var(--card-bg);
+        }
+
+        /* Particle Background */
+        #tech-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background-color: #FFFFFF;
+        }
+
+        /* Sections */
+        .taskforge-section {
+            padding: 6rem 2rem;
+            text-align: center;
+            background-color: var(--bg-color);
+            border-top: 1px solid var(--border-color);
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .taskforge-section.animate-reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .taskforge-section.alt-bg {
+            background-color: var(--dark-section-bg);
+            color: var(--dark-section-text);
+            border-top: 1px solid var(--accent-color);
+            border-bottom: 1px solid var(--accent-color);
+        }
+
+        .taskforge-section.alt-bg h2,
+        .taskforge-section.alt-bg h3,
+        .taskforge-section.alt-bg .highlight-text {
+            color: var(--dark-section-accent);
+        }
+
+        .taskforge-section.alt-bg p,
+        .taskforge-section.alt-bg li {
+            color: var(--dark-section-text);
+        }
+
+        .taskforge-section h2 {
+            font-size: 3.5rem;
+            margin-bottom: 3rem;
+            color: var(--accent-color);
+            text-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+        }
+
+        .taskforge-boxes {
+            display: flex;
+            justify-content: center;
+            gap: 2.5rem;
+            flex-wrap: wrap;
+        }
+
+        .taskforge-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 2.5rem;
+            width: 350px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            text-align: left;
+        }
+
+        .taskforge-box:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2), 0 0 20px rgba(6, 182, 212, 0.3);
+        }
+
+        .taskforge-box p,
+        .taskforge-box li {
+            color: var(--text-color);
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+
+        /* Pricing Table */
+        .pricing-table {
+            width: 100%;
+            margin: 3rem auto;
+            border-collapse: collapse;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            font-size: 1rem;
+            table-layout: fixed;
+            background: var(--card-bg);
+        }
+
+        .pricing-table th,
+        .pricing-table td {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .pricing-table th {
+            background-color: var(--input-bg);
+            color: var(--accent-color);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .pricing-table tr:hover td {
+            background-color: rgba(6, 182, 212, 0.1);
+        }
+
+        /* Testimonials */
+        .testimonial-box {
+            text-align: center;
+            font-style: italic;
+            border-left: 5px solid var(--accent-secondary);
+            background: var(--input-bg);
+        }
+
+        /* Steps */
+        .step-list {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            justify-content: space-around;
+            gap: 2rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .step-list li {
+            background: var(--card-bg);
+            border: 2px solid var(--accent-secondary);
+            border-radius: 12px;
+            padding: 2rem;
+            width: 300px;
+            position: relative;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
+        }
+
+        .step-list li:before {
+            content: attr(data-step);
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent-secondary);
+            color: var(--card-bg);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+        }
+
+        /* Footer */
+        .app-footer {
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            padding: 4rem 2rem 2rem;
+            border-top: 5px solid var(--border-color);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 2rem 1rem;
+            margin-bottom: 4rem;
+        }
+
+        .footer-section h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-link {
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-link:hover {
+            color: var(--accent-secondary);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+            text-align: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .hero-heading {
+                font-size: 3.5rem;
+                white-space: normal;
+            }
+
+            .highlight-text {
+                font-size: 4rem;
+            }
+
+            .hero-paragraph {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                height: auto;
+                padding: 1rem;
+            }
+
+            .nav-links {
+                flex-direction: column;
+                gap: 0.8rem;
+                margin-top: 1rem;
+            }
+
+            .step-list {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .hero-heading {
+                font-size: 2.8rem;
+            }
+
+            .highlight-text {
+                font-size: 3.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="tech-bg"></canvas>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div>
+            <a href="home.html" class="navbar-brand-clickable">
+                <span class="navbar-brand-text">TaskForge</span>
+            </a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="home.html" style="color: var(--accent-color); font-weight: 700;">Home</a></li>
+            <li><a href="marketplace.html">GPU Marketplace</a></li>
+            <li><a href="borrower.html">Submit Job</a></li>
+            <li><a href="lender.html">Lend GPU</a></li>
+            <li><a href="wallet.html">💰 Wallet</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero-section">
+        <h1 class="hero-heading">Task Forge<span class="highlight-text">Decentralized Compute</span></h1>
+        <p class="hero-paragraph">Access affordable compute power from real people, not datacenters. Thousands of
+            student, hobbyist, and community GPUs are waiting to help you train, render, or build — at a
+            <strong>fraction of cloud prices</strong>.
+        </p>
+
+        <!-- New Hero Buttons -->
+        <div class="hero-buttons">
+            <a href="borrower.html" class="btn-hero-primary">🚀 Start Computing</a>
+            <a href="lender.html" class="btn-hero-secondary">💰 Earn from GPU</a>
+        </div>
+    </header>
+
+    <!-- Pricing Section -->
+    <section class="taskforge-section" data-section-id="1">
+        <div class="container">
+            <h2>Unmatched Pricing Across <span class="highlight-text"
+                    style="display: inline; font-size: inherit;">Community GPUs</span></h2>
+            <p style="max-width: 800px; margin: 0 auto 2rem;">Pick exactly the resources you need — from budget GPUs to
+                high-performance workstation cards. Community pricing = no middlemen, no markup, no contracts.</p>
+            <div style="overflow-x: auto;">
+                <table class="pricing-table">
+                    <thead>
+                        <tr>
+                            <th>GPU Type</th>
+                            <th>Typical P2P Rate</th>
+                            <th>Average Cloud Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>RTX 4090</td>
+                            <td>₹49/hr – ₹99/hr</td>
+                            <td>₹300–₹600/hr</td>
+                        </tr>
+                        <tr>
+                            <td>RTX 3090</td>
+                            <td>₹30/hr – ₹60/hr</td>
+                            <td>₹200–₹400/hr</td>
+                        </tr>
+                        <tr>
+                            <td>RTX 4070 Ti</td>
+                            <td>₹25/hr – ₹40/hr</td>
+                            <td>₹150–₹300/hr</td>
+                        </tr>
+                        <tr>
+                            <td>RTX 2060</td>
+                            <td>₹10/hr – ₹20/hr</td>
+                            <td>₹80–₹150/hr</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Future of Compute Section -->
+    <section class="taskforge-section alt-bg" data-section-id="2">
+        <div class="container">
+            <h2>The Future of Compute — <span class="highlight-text"
+                    style="display: inline; font-size: inherit;">Powered by the Community</span></h2>
+            <p style="max-width: 800px; margin: 0 auto 4rem; font-size: 1.2rem;">No datacenters. No inflated cloud
+                bills.
+                Just real people sharing their idle compute.</p>
+            <div class="taskforge-boxes">
+                <div class="taskforge-box" style="width: 700px; max-width: 100%;">
+                    <h3>Perfect for:</h3>
+                    <ul style="column-count: 2; list-style: none; padding: 0; margin-top: 20px;">
+                        <li style="position: relative; padding-left: 20px;"><strong
+                                style="color: var(--dark-section-accent);">AI Training</strong></li>
+                        <li style="position: relative; padding-left: 20px;"><strong
+                                style="color: var(--dark-section-accent);">3D Rendering</strong></li>
+                        <li style="position: relative; padding-left: 20px;"><strong
+                                style="color: var(--dark-section-accent);">Fine-Tuning & Inference</strong></li>
+                        <li style="position: relative; padding-left: 20px;"><strong
+                                style="color: var(--dark-section-accent);">Video Production</strong></li>
+                        <li style="position: relative; padding-left: 20px;"><strong
+                                style="color: var(--dark-section-accent);">Coding, Research & Student Projects</strong>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Decentralized Network Section -->
+    <section class="taskforge-section" data-section-id="3">
+        <div class="container">
+            <h2>Decentralized GPU <span class="highlight-text"
+                    style="display: inline; font-size: inherit;">Network</span></h2>
+            <p style="max-width: 800px; margin: 0 auto 3rem; font-size: 1.2rem;">Thousands of GPUs — owned by students,
+                creators, developers, labs — available instantly.</p>
+            <div class="taskforge-boxes">
+                <div class="taskforge-box">
+                    <h3>The Process</h3>
+                    <ul>
+                        <li><strong style="color: var(--accent-secondary);">1. Select a GPU:</strong> Choose based on
+                            VRAM, price, and location.</li>
+                        <li><strong style="color: var(--accent-secondary);">2. Upload Workload:</strong> Upload your
+                            container (Docker) or script.</li>
+                        <li><strong style="color: var(--accent-secondary);">3. Deploy & Monitor:</strong> Task Forge
+                            handles the secure execution & monitoring automatically.</li>
+                    </ul>
+                </div>
+                <div class="taskforge-box">
+                    <h3>Campus-Ready Compute</h3>
+                    <p>Built for students, researchers, and small teams who need compute without huge costs.</p>
+                    <ul>
+                        <li>LAN-level speed for local sharing.</li>
+                        <li>Zero hardware purchase necessary.</li>
+                        <li>Safe sandboxed job execution.</li>
+                        <li>Works on Windows, Linux, and macOS lenders.</li>
+                        <li>Transparent token-based pricing.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="taskforge-section alt-bg" data-section-id="4">
+        <div class="container">
+            <h2>Community <span class="highlight-text" style="display: inline; font-size: inherit;">Testimonials</span>
+            </h2>
+            <div class="taskforge-boxes">
+                <div class="taskforge-box testimonial-box">
+                    <p>"Task Forge made running my ML model 10× cheaper than Google Colab Pro. Perfect for student
+                        budgets."</p>
+                    <p style="font-weight: 700; color: var(--dark-section-accent); margin-top: 1rem;">— Anjali M.,
+                        Engineering Student</p>
+                </div>
+                <div class="taskforge-box testimonial-box">
+                    <p>"We used Task Forge to render animations using 4 borrowed GPUs — finished overnight! Saved us
+                        days."</p>
+                    <p style="font-weight: 700; color: var(--dark-section-accent); margin-top: 1rem;">— Creative
+                        Collective</p>
+                </div>
+                <div class="taskforge-box testimonial-box">
+                    <p>"Finally a compute platform that doesn’t require a credit card or huge monthly cloud budget."</p>
+                    <p style="font-weight: 700; color: var(--dark-section-accent); margin-top: 1rem;">— Rohan K., Indie
+                        Developer</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Get Started Section -->
+    <section class="taskforge-section" data-section-id="7" id="how-it-works">
+        <div class="container">
+            <h2>Get Started in Minutes</h2>
+            <ol class="step-list">
+                <li data-step="1">
+                    <h3>Sign Up</h3>
+                    <p>Login with Google or your campus account. Instantly gain access to all listed GPUs on the
+                        network.</p>
+                </li>
+                <li data-step="2">
+                    <h3>Browse & Compare</h3>
+                    <p>Sort by price, VRAM, latency, and speed to find the optimal hardware for your specific project.
+                    </p>
+                </li>
+                <li data-step="3">
+                    <h3>Deploy Your Job</h3>
+                    <p>Upload your script or containerized workload. Task Forge handles secure execution and monitoring
+                        automatically.</p>
+                </li>
+            </ol>
+            <div style="text-align: center; margin-top: 4rem;">
+                <a href="borrower.html" class="form-submit-button"
+                    style="text-decoration: none; padding: 18px 40px; display: inline-block; width: auto;">
+                    Start Computing Now
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h4>Platform</h4>
+                    <ul>
+                        <li><a href="home.html" class="footer-link">Home</a></li>
+                        <li><a href="borrower.html" class="footer-link">Submit Job</a></li>
+                        <li><a href="lender.html" class="footer-link">Lend GPU</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="#" class="footer-link">Documentation</a></li>
+                        <li><a href="#" class="footer-link">Case Studies</a></li>
+                        <li><a href="#" class="footer-link">Community Forums</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#" class="footer-link">About Us</a></li>
+                        <li><a href="#" class="footer-link">Careers</a></li>
+                        <li><a href="#" class="footer-link">Terms & Conditions</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2025 Task Forge. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Tech Background (Particles) ---
+        const canvas = document.getElementById("tech-bg");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particlesArray = [];
+        let mouse = { x: null, y: null, radius: 150 };
+
+        window.addEventListener('mousemove', (event) => {
+            mouse.x = event.x;
+            mouse.y = event.y;
+        });
+
+        window.addEventListener('mouseout', () => {
+            mouse.x = undefined;
+            mouse.y = undefined;
+        });
+
+        class Particle {
+            constructor(x, y, dx, dy, size) {
+                this.x = x;
+                this.y = y;
+                this.dx = dx;
+                this.dy = dy;
+                this.size = size;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = '#000000';
+                ctx.fill();
+            }
+            update() {
+                if (mouse.x !== undefined && mouse.y !== undefined) {
+                    let distanceX = this.x - mouse.x;
+                    let distanceY = this.y - mouse.y;
+                    let distance = Math.sqrt(distanceX * distanceX + distanceY * distanceY);
+                    if (distance < mouse.radius) {
+                        let forceDirectionX = distanceX / distance;
+                        let forceDirectionY = distanceY / distance;
+                        let force = (mouse.radius - distance) / mouse.radius;
+                        let directionX = forceDirectionX * force * 10;
+                        let directionY = forceDirectionY * force * 10;
+                        this.dx += directionX * 0.05;
+                        this.dy += directionY * 0.05;
+                    }
+                }
+                this.x += this.dx;
+                this.y += this.dy;
+
+                if (this.x < 0 || this.x > canvas.width) this.dx = -this.dx;
+                if (this.y < 0 || this.y > canvas.height) this.dy = -this.dy;
+
+                this.draw();
+            }
+        }
+
+        function connectParticles() {
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let dx = particlesArray[a].x - particlesArray[b].x;
+                    let dy = particlesArray[a].y - particlesArray[b].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < 150) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = '#0000001A';
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                        ctx.closePath();
+                    }
+                }
+            }
+        }
+
+        function init() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.width * canvas.height) / 9000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 2) + 1;
+                let x = Math.random() * canvas.width;
+                let y = Math.random() * canvas.height;
+                let dx = (Math.random() - 0.5) * 1.5;
+                let dy = (Math.random() - 0.5) * 1.5;
+                particlesArray.push(new Particle(x, y, dx, dy, size));
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+            }
+            connectParticles();
+        }
+
+        init();
+        animate();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            init();
+        });
+
+        // --- Scroll Reveal ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-reveal');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.taskforge-section').forEach(section => {
+            observer.observe(section);
+        });
+    </script>
+</body>
+
+</html>

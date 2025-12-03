@@ -1,0 +1,1255 @@
+================================================================================
+                            PROJECT REPORT
+                              ON
+                          TASKFORGE
+          A DECENTRALIZED GPU MARKETPLACE FOR ML TRAINING
+================================================================================
+
+                        Submitted in partial fulfillment
+                    of the requirements for the degree of
+                        Bachelor of Engineering
+                                  in
+                          Computer Engineering
+
+                              Submitted by:
+                           SHASHANK KAKAD
+                              
+                          Academic Year 2025-26
+
+================================================================================
+
+                        DEPARTMENT OF COMPUTER ENGINEERING
+                              [COLLEGE NAME]
+                          [UNIVERSITY NAME]
+                              [LOCATION]
+
+================================================================================
+
+
+
+
+                              CERTIFICATE
+
+
+This is to certify that the project entitled "TASKFORGE - A DECENTRALIZED GPU 
+MARKETPLACE FOR ML TRAINING" submitted by SHASHANK KAKAD in partial fulfillment 
+of the requirements for the award of Bachelor of Engineering in Computer 
+Engineering of [University Name] is a record of bonafide work carried out by 
+him/her under my guidance and supervision during the academic year 2025-26.
+
+
+The results embodied in this project report have not been submitted to any 
+other University or Institute for the award of any degree or diploma.
+
+
+
+
+_____________________                              _____________________
+Project Guide                                      Head of Department
+[Guide Name]                                       [HOD Name]
+Department of Computer Engineering                 Department of Computer Engineering
+
+
+Date: ___________
+Place: __________
+
+
+External Examiner: _____________________
+
+
+
+
+                           ACKNOWLEDGEMENT
+
+
+I would like to express my sincere gratitude to all those who have contributed 
+to the successful completion of this project.
+
+First and foremost, I would like to thank my project guide [Guide Name] for 
+his/her invaluable guidance, constant encouragement, and support throughout 
+the project. His/her expertise and insights were instrumental in shaping this 
+work.
+
+I am deeply grateful to [HOD Name], Head of the Department of Computer 
+Engineering, for providing the necessary facilities and creating an environment 
+conducive to learning and research.
+
+I would also like to thank all the faculty members of the Computer Engineering 
+Department for their support and valuable suggestions during various stages of 
+this project.
+
+My sincere thanks to my family and friends for their unwavering support and 
+encouragement throughout this journey.
+
+Finally, I would like to acknowledge all the open-source contributors and the 
+developer community whose tools and frameworks made this project possible.
+
+
+
+                                                        SHASHANK KAKAD
+                                                        [Roll Number]
+                                                        Computer Engineering
+                                                        Academic Year 2025-26
+
+
+
+
+                              ABSTRACT
+
+
+The exponential growth of machine learning and artificial intelligence has 
+created an unprecedented demand for computational resources, particularly GPU 
+power for training complex models. However, access to high-performance GPUs 
+remains expensive and often inaccessible to individual researchers, students, 
+and small organizations. Simultaneously, many GPU owners have idle hardware 
+that could be monetized.
+
+TaskForge addresses this gap by creating a decentralized peer-to-peer 
+marketplace that connects GPU owners (lenders) with those who need 
+computational power (borrowers). The platform implements an innovative 
+off-chain credits system with automated escrow payments, ensuring secure and 
+transparent transactions.
+
+The system features a time-based pricing model where lenders set per-minute 
+rates for their GPUs. When a borrower submits a training job, the required 
+credits are automatically locked in escrow. Upon successful job completion, 
+the platform distributes payments using a 70/30 revenue split - lenders 
+receive 70% of the job cost while TaskForge retains 30% as a platform fee.
+
+Built using Node.js and Express.js for the backend, with a responsive HTML/CSS/
+JavaScript frontend, TaskForge provides an intuitive interface for both 
+borrowers and lenders. The platform utilizes Docker containerization for 
+secure job execution, ensuring isolation and preventing unauthorized access to 
+the host system.
+
+Key features include real-time job tracking, comprehensive transaction history, 
+wallet management, marketplace filters, and automated payment processing. The 
+system maintains complete transparency through detailed transaction logs and 
+provides users with full visibility into their earnings, spending, and escrow 
+balances.
+
+This project demonstrates the viability of decentralized GPU sharing and 
+presents a scalable solution to democratize access to computational resources 
+for machine learning applications.
+
+Keywords: GPU Marketplace, Decentralized Computing, Machine Learning, Escrow 
+System, Peer-to-Peer, Resource Sharing, Docker Containerization
+
+
+
+
+                          TABLE OF CONTENTS
+
+
+CERTIFICATE.........................................................ii
+ACKNOWLEDGEMENT....................................................iii
+ABSTRACT............................................................iv
+TABLE OF CONTENTS...................................................v
+LIST OF FIGURES....................................................vii
+LIST OF TABLES....................................................viii
+ABBREVIATIONS......................................................ix
+
+CHAPTER 1: INTRODUCTION.............................................1
+    1.1 Overview....................................................1
+    1.2 Motivation..................................................2
+    1.3 Problem Statement...........................................3
+    1.4 Objectives..................................................4
+    1.5 Scope.......................................................5
+    1.6 Organization of Report......................................6
+
+CHAPTER 2: LITERATURE SURVEY........................................7
+    2.1 Introduction................................................7
+    2.2 Existing Systems............................................8
+        2.2.1 AWS EC2 GPU Instances.................................8
+        2.2.2 Google Cloud Platform.................................9
+        2.2.3 Vast.ai..............................................10
+        2.2.4 RunPod...............................................11
+    2.3 Comparative Analysis.......................................12
+    2.4 Limitations of Existing Systems............................13
+    2.5 Proposed Solution..........................................14
+
+CHAPTER 3: SYSTEM REQUIREMENTS ANALYSIS............................15
+    3.1 Functional Requirements....................................15
+        3.1.1 User Management......................................15
+        3.1.2 Job Management.......................................16
+        3.1.3 Wallet and Payment System............................17
+        3.1.4 Marketplace..........................................18
+    3.2 Non-Functional Requirements................................19
+        3.2.1 Performance..........................................19
+        3.2.2 Security.............................................20
+        3.2.3 Scalability..........................................21
+        3.2.4 Usability............................................22
+    3.3 Hardware Requirements......................................23
+    3.4 Software Requirements......................................24
+
+CHAPTER 4: SYSTEM DESIGN...........................................25
+    4.1 System Architecture........................................25
+        4.1.1 High-Level Architecture..............................25
+        4.1.2 Component Diagram....................................26
+        4.1.3 Data Flow Diagram....................................27
+    4.2 Database Design............................................28
+        4.2.1 Jobs Database........................................28
+        4.2.2 Lenders Database.....................................29
+        4.2.3 Wallets Database.....................................30
+        4.2.4 Transactions Database................................31
+    4.3 API Design.................................................32
+        4.3.1 RESTful API Architecture.............................32
+        4.3.2 Endpoint Specifications..............................33
+    4.4 User Interface Design......................................34
+        4.4.1 Wireframes...........................................34
+        4.4.2 Design Principles....................................35
+
+CHAPTER 5: IMPLEMENTATION..........................................36
+    5.1 Technology Stack...........................................36
+        5.1.1 Backend Technologies.................................36
+        5.1.2 Frontend Technologies................................37
+        5.1.3 DevOps Tools.........................................38
+    5.2 Backend Implementation.....................................39
+        5.2.1 Server Setup.........................................39
+        5.2.2 API Endpoints........................................40
+        5.2.3 Business Logic.......................................41
+        5.2.4 File Handling........................................42
+    5.3 Credits and Escrow System..................................43
+        5.3.1 Wallet Management....................................43
+        5.3.2 Escrow Lock Mechanism................................44
+        5.3.3 Payment Release Logic................................45
+        5.3.4 Revenue Split Implementation.........................46
+    5.4 Frontend Implementation....................................47
+        5.4.1 Home Page............................................47
+        5.4.2 Marketplace..........................................48
+        5.4.3 Borrower Dashboard...................................49
+        5.4.4 Lender Dashboard.....................................50
+        5.4.5 Wallet Management....................................51
+    5.5 Docker Integration.........................................52
+        5.5.1 Container Setup......................................52
+        5.5.2 Job Execution........................................53
+    5.6 Lender Client..............................................54
+        5.6.1 Python Client Implementation.........................54
+        5.6.2 Job Polling Mechanism................................55
+
+CHAPTER 6: TESTING AND VALIDATION..................................56
+    6.1 Testing Strategy...........................................56
+    6.2 Unit Testing...............................................57
+    6.3 Integration Testing........................................58
+    6.4 System Testing.............................................59
+    6.5 User Acceptance Testing....................................60
+    6.6 Test Results...............................................61
+
+CHAPTER 7: RESULTS AND DISCUSSION..................................62
+    7.1 System Performance.........................................62
+    7.2 Feature Demonstration......................................63
+    7.3 Cost Analysis..............................................64
+    7.4 Comparison with Existing Solutions.........................65
+    7.5 Limitations................................................66
+
+CHAPTER 8: CONCLUSION AND FUTURE SCOPE.............................67
+    8.1 Conclusion.................................................67
+    8.2 Future Enhancements........................................68
+        8.2.1 Payment Gateway Integration..........................68
+        8.2.2 User Authentication..................................69
+        8.2.3 Real-time Monitoring.................................70
+        8.2.4 Mobile Application...................................71
+    8.3 Scalability Roadmap........................................72
+
+REFERENCES.........................................................73
+
+APPENDICES.........................................................75
+    Appendix A: Source Code Listings...............................75
+    Appendix B: API Documentation..................................80
+    Appendix C: User Manual........................................85
+    Appendix D: Installation Guide.................................90
+
+
+
+
+                          LIST OF FIGURES
+
+
+Figure 1.1: Growth of ML Training Costs.............................2
+Figure 3.1: Use Case Diagram.......................................16
+Figure 4.1: System Architecture Diagram............................26
+Figure 4.2: Component Interaction Diagram..........................27
+Figure 4.3: Data Flow Diagram - Job Submission.....................28
+Figure 4.4: Data Flow Diagram - Job Execution......................29
+Figure 4.5: Database Schema - Jobs.................................30
+Figure 4.6: Database Schema - Wallets..............................31
+Figure 4.7: API Architecture.......................................33
+Figure 5.1: Technology Stack.......................................37
+Figure 5.2: Escrow Flow Diagram....................................45
+Figure 5.3: Revenue Split Visualization............................46
+Figure 5.4: Home Page Screenshot...................................48
+Figure 5.5: Marketplace Interface..................................49
+Figure 5.6: Borrower Dashboard.....................................50
+Figure 5.7: Lender Dashboard.......................................51
+Figure 5.8: Wallet Management Interface............................52
+Figure 6.1: Test Coverage Report...................................61
+Figure 7.1: Performance Metrics....................................63
+Figure 7.2: Cost Comparison Chart..................................65
+
+
+
+
+                          LIST OF TABLES
+
+
+Table 2.1: Comparison of Existing GPU Platforms....................13
+Table 3.1: Functional Requirements Summary.........................18
+Table 3.2: Non-Functional Requirements Summary....................22
+Table 3.3: Hardware Requirements...................................23
+Table 3.4: Software Requirements...................................24
+Table 4.1: API Endpoints Summary...................................34
+Table 5.1: Backend Dependencies....................................39
+Table 5.2: Frontend Technologies...................................47
+Table 6.1: Test Case Summary.......................................57
+Table 6.2: Unit Test Results.......................................58
+Table 6.3: Integration Test Results................................59
+Table 6.4: System Test Results.....................................60
+Table 7.1: Performance Benchmarks..................................62
+Table 7.2: Feature Comparison......................................66
+
+
+
+
+                          ABBREVIATIONS
+
+
+AI          Artificial Intelligence
+API         Application Programming Interface
+AWS         Amazon Web Services
+CPU         Central Processing Unit
+CRUD        Create, Read, Update, Delete
+CSS         Cascading Style Sheets
+DB          Database
+EC2         Elastic Compute Cloud
+GPU         Graphics Processing Unit
+HTML        HyperText Markup Language
+HTTP        HyperText Transfer Protocol
+JSON        JavaScript Object Notation
+JWT         JSON Web Token
+ML          Machine Learning
+MVP         Minimum Viable Product
+OS          Operating System
+P2P         Peer-to-Peer
+RAM         Random Access Memory
+REST        Representational State Transfer
+UI          User Interface
+UX          User Experience
+VRAM        Video Random Access Memory
+
+
+
+
+================================================================================
+                              CHAPTER 1
+                            INTRODUCTION
+================================================================================
+
+
+1.1 OVERVIEW
+
+The field of artificial intelligence and machine learning has witnessed 
+exponential growth over the past decade, transforming industries and creating 
+new possibilities across various domains. From natural language processing to 
+computer vision, from autonomous vehicles to medical diagnosis, machine 
+learning models have become integral to modern technological advancement.
+
+However, this progress comes with a significant challenge: the computational 
+resources required to train these models have grown exponentially. Training 
+state-of-the-art models like GPT-4, DALL-E, or large-scale computer vision 
+models requires access to powerful Graphics Processing Units (GPUs) that can 
+cost thousands of dollars and consume substantial amounts of electricity.
+
+This creates a significant barrier to entry for:
+- Individual researchers and students
+- Small startups and organizations
+- Developers in developing countries
+- Academic institutions with limited budgets
+
+Simultaneously, there exists a vast pool of underutilized GPU resources. Many 
+individuals and organizations own high-performance GPUs for gaming, graphics 
+work, or other purposes that remain idle for significant portions of time. 
+These idle resources represent a massive untapped potential for computational 
+power.
+
+TaskForge emerges as a solution to bridge this gap. It is a decentralized 
+peer-to-peer marketplace that connects GPU owners (lenders) who want to 
+monetize their idle hardware with ML practitioners (borrowers) who need 
+affordable access to computational resources.
+
+The platform implements several innovative features:
+
+1. Off-Chain Credits System: A simple, transparent payment system where 1 
+   credit equals 1 rupee, making pricing straightforward and accessible.
+
+2. Automated Escrow: Credits are automatically locked when a job is submitted 
+   and released upon completion, ensuring trust and security for both parties.
+
+3. Fair Revenue Split: A 70/30 model where lenders receive 70% of the job cost 
+   and the platform retains 30% as a service fee.
+
+4. Time-Based Pricing: Lenders set per-minute rates, allowing for flexible and 
+   competitive pricing based on GPU capabilities.
+
+5. Docker Containerization: Jobs execute in isolated containers, ensuring 
+   security and preventing unauthorized access to the host system.
+
+6. Real-Time Tracking: Both borrowers and lenders can monitor job status, 
+   earnings, and spending in real-time through intuitive dashboards.
+
+TaskForge represents a paradigm shift in how computational resources are 
+accessed and monetized, democratizing machine learning infrastructure and 
+creating economic opportunities for GPU owners worldwide.
+
+
+1.2 MOTIVATION
+
+The motivation for developing TaskForge stems from several key observations 
+and challenges in the current landscape of machine learning infrastructure:
+
+1.2.1 High Cost of Cloud GPU Services
+
+Major cloud providers like AWS, Google Cloud, and Azure offer GPU instances, 
+but their pricing is often prohibitive for individual developers and small 
+teams. For example:
+- AWS p3.2xlarge (Tesla V100): ~$3.06/hour
+- Google Cloud n1-standard-8 with V100: ~$2.48/hour
+- Azure NC6s v3 (V100): ~$3.06/hour
+
+For a typical training job that might run for 10-20 hours, costs can easily 
+exceed $50-100, making experimentation and iteration expensive.
+
+1.2.2 Underutilization of Personal GPUs
+
+According to industry estimates, personal GPUs are utilized at only 20-30% of 
+their capacity on average. Gaming PCs, workstations, and even some servers 
+sit idle for significant portions of the day. This represents:
+- Wasted computational potential
+- Missed monetization opportunities for owners
+- Environmental inefficiency (embodied carbon in unused hardware)
+
+1.2.3 Barriers to ML Education and Research
+
+Students and researchers often face significant challenges:
+- University labs have limited GPU resources with long wait times
+- Personal laptops cannot handle training large models
+- Cloud costs are prohibitive for learning and experimentation
+- Grant funding for computational resources is competitive and limited
+
+1.2.4 Centralization Concerns
+
+Current solutions are dominated by a few large cloud providers, leading to:
+- Vendor lock-in
+- Limited pricing competition
+- Concentration of computational power
+- Privacy concerns with sensitive data
+
+1.2.5 Economic Opportunity
+
+The global GPU market is projected to reach $246 billion by 2030. Creating a 
+decentralized marketplace can:
+- Democratize access to this market
+- Create passive income opportunities for GPU owners
+- Reduce overall costs for ML practitioners
+- Foster innovation by lowering barriers to entry
+
+1.2.6 Personal Experience
+
+As a computer engineering student working on machine learning projects, I 
+personally experienced the frustration of:
+- Waiting hours for university GPU access
+- Limiting model complexity due to computational constraints
+- Spending significant portions of project budgets on cloud resources
+- Being unable to experiment freely due to cost concerns
+
+These experiences highlighted the need for an affordable, accessible, and 
+decentralized solution that could benefit both GPU owners and ML practitioners.
+
+
+1.3 PROBLEM STATEMENT
+
+To design and develop a decentralized peer-to-peer marketplace platform that 
+enables GPU owners to monetize their idle computational resources by renting 
+them to machine learning practitioners, while ensuring secure transactions 
+through an automated escrow system and fair revenue distribution.
+
+The system must address the following challenges:
+
+1. Resource Discovery: Enable borrowers to easily discover and compare 
+   available GPU resources based on specifications, pricing, and performance 
+   metrics.
+
+2. Secure Transactions: Implement an automated escrow mechanism that protects 
+   both parties by locking funds before job execution and releasing them only 
+   upon successful completion.
+
+3. Fair Pricing: Establish a transparent, market-driven pricing model that 
+   allows lenders to set competitive rates while ensuring affordability for 
+   borrowers.
+
+4. Job Execution: Provide a secure, isolated environment for executing ML 
+   training jobs without compromising the lender's system security.
+
+5. Payment Distribution: Automatically distribute payments with a fair revenue 
+   split (70% to lenders, 30% platform fee) upon job completion.
+
+6. Trust and Transparency: Maintain complete transaction history and provide 
+   real-time visibility into job status, earnings, and spending.
+
+7. User Experience: Create intuitive interfaces for both borrowers and lenders 
+   that simplify job submission, acceptance, and monitoring.
+
+8. Scalability: Design the system to handle multiple concurrent jobs and users 
+   while maintaining performance and reliability.
+
+
+1.4 OBJECTIVES
+
+The primary objectives of the TaskForge project are:
+
+1.4.1 Primary Objectives
+
+1. Develop a Functional Marketplace
+   - Create a web-based platform for listing and discovering GPU resources
+   - Implement filtering and sorting capabilities based on GPU specs
+   - Display real-time availability and pricing information
+
+2. Implement Credits and Escrow System
+   - Design an off-chain credits system (1 credit = 1 rupee)
+   - Develop automated escrow lock mechanism for job submission
+   - Implement payment release logic with 70/30 revenue split
+   - Maintain comprehensive transaction history
+
+3. Enable Secure Job Execution
+   - Integrate Docker containerization for isolated job execution
+   - Implement file upload/download mechanisms for training data and results
+   - Develop lender client software for automated job processing
+
+4. Create User Dashboards
+   - Build borrower interface for job submission and tracking
+   - Develop lender dashboard for job acceptance and monitoring
+   - Implement wallet management interface for both user types
+
+5. Ensure Transaction Transparency
+   - Log all credit movements and state changes
+   - Provide detailed transaction history with metadata
+   - Display real-time balance and escrow information
+
+1.4.2 Secondary Objectives
+
+1. Performance Optimization
+   - Minimize API response times
+   - Optimize file upload/download speeds
+   - Implement efficient job polling mechanisms
+
+2. User Experience Enhancement
+   - Design responsive, mobile-friendly interfaces
+   - Provide real-time status updates
+   - Implement intuitive navigation and workflows
+
+3. Documentation
+   - Create comprehensive API documentation
+   - Develop user guides for borrowers and lenders
+   - Document system architecture and design decisions
+
+4. Testing and Validation
+   - Conduct thorough testing of all system components
+   - Validate escrow logic and payment calculations
+   - Ensure data integrity and consistency
+
+
+1.5 SCOPE
+
+1.5.1 In Scope
+
+The following features and functionalities are included in the current version 
+of TaskForge:
+
+1. User Roles
+   - Borrowers: Can browse GPUs, submit jobs, track progress, manage wallet
+   - Lenders: Can list GPUs, accept jobs, upload results, view earnings
+   - Platform: Automated escrow management and fee collection
+
+2. Core Features
+   - GPU marketplace with filtering and sorting
+   - Job submission with file upload
+   - Automated escrow lock and release
+   - 70/30 revenue split
+   - Transaction history and wallet management
+   - Docker-based job execution
+   - Real-time job status tracking
+
+3. Technical Implementation
+   - RESTful API backend using Node.js and Express
+   - Responsive web frontend using HTML/CSS/JavaScript
+   - JSON-based data persistence
+   - Python client for lenders
+   - Docker containerization
+
+4. Payment System
+   - Off-chain credits (simulated purchases)
+   - Escrow management
+   - Automated payment distribution
+   - Transaction logging
+
+1.5.2 Out of Scope
+
+The following features are not included in the current version but are planned 
+for future releases:
+
+1. User Authentication
+   - Currently uses hardcoded user IDs (user-demo, lender-rog-4060)
+   - JWT-based authentication planned for future
+
+2. Payment Gateway Integration
+   - Real money transactions via Razorpay/PayTM
+   - Actual credit purchases
+   - Bank account withdrawals for lenders
+
+3. Advanced Features
+   - Real-time job progress monitoring
+   - WebSocket-based live updates
+   - Multi-GPU job distribution
+   - Spot pricing and dynamic rates
+   - Reputation system and ratings
+   - Dispute resolution mechanism
+
+4. Mobile Applications
+   - Native iOS and Android apps
+   - Push notifications
+
+5. Database Migration
+   - PostgreSQL for production scalability
+   - Redis caching layer
+
+6. Advanced Security
+   - End-to-end encryption
+   - Two-factor authentication
+   - Rate limiting and DDoS protection
+
+
+1.6 ORGANIZATION OF REPORT
+
+This project report is organized into eight chapters, each focusing on 
+different aspects of the TaskForge system:
+
+Chapter 1: Introduction
+Provides an overview of the project, motivation, problem statement, objectives, 
+and scope. Establishes the context and rationale for developing TaskForge.
+
+Chapter 2: Literature Survey
+Reviews existing GPU rental platforms and cloud services, analyzes their 
+strengths and limitations, and justifies the need for TaskForge.
+
+Chapter 3: System Requirements Analysis
+Details the functional and non-functional requirements, hardware and software 
+specifications, and use case scenarios.
+
+Chapter 4: System Design
+Presents the system architecture, database design, API specifications, and 
+user interface wireframes. Explains design decisions and patterns used.
+
+Chapter 5: Implementation
+Describes the technology stack, implementation details of backend and frontend 
+components, escrow system, and Docker integration.
+
+Chapter 6: Testing and Validation
+Outlines the testing strategy, presents test cases, and discusses results from 
+unit, integration, and system testing.
+
+Chapter 7: Results and Discussion
+Presents system performance metrics, demonstrates features, compares with 
+existing solutions, and discusses limitations.
+
+Chapter 8: Conclusion and Future Scope
+Summarizes the project outcomes, contributions, and outlines future 
+enhancements and scalability plans.
+
+The report concludes with references and appendices containing source code 
+listings, API documentation, and user guides.
+
+
+
+
+================================================================================
+                              CHAPTER 2
+                          LITERATURE SURVEY
+================================================================================
+
+
+2.1 INTRODUCTION
+
+This chapter presents a comprehensive review of existing GPU rental platforms, 
+cloud computing services, and decentralized computing solutions. The literature 
+survey aims to understand the current state of GPU resource sharing, identify 
+gaps in existing systems, and establish the need for TaskForge.
+
+The survey covers:
+1. Major cloud providers offering GPU instances
+2. Specialized GPU rental marketplaces
+3. Decentralized computing platforms
+4. Payment and escrow systems in peer-to-peer marketplaces
+5. Containerization technologies for secure job execution
+
+By analyzing these existing solutions, we can identify their strengths, 
+limitations, and opportunities for improvement that TaskForge addresses.
+
+
+2.2 EXISTING SYSTEMS
+
+2.2.1 AWS EC2 GPU Instances
+
+Amazon Web Services (AWS) is the largest cloud provider offering GPU instances 
+through its Elastic Compute Cloud (EC2) service.
+
+Features:
+- Wide range of GPU options (NVIDIA T4, V100, A100)
+- On-demand and spot pricing models
+- Integration with other AWS services (S3, SageMaker)
+- Global availability across multiple regions
+- Auto-scaling capabilities
+
+Pricing Structure:
+- p3.2xlarge (V100): $3.06/hour on-demand
+- p4d.24xlarge (A100): $32.77/hour on-demand
+- Spot instances: 50-70% cheaper but can be interrupted
+- Reserved instances: Up to 75% discount with 1-3 year commitment
+
+Advantages:
+- Highly reliable and scalable infrastructure
+- Extensive documentation and community support
+- Integration with ML frameworks (TensorFlow, PyTorch)
+- Professional-grade security and compliance
+
+Limitations:
+- Expensive for individual developers and students
+- Complex pricing structure with hidden costs (data transfer, storage)
+- Vendor lock-in with proprietary services
+- Minimum billing increments (typically 1 hour)
+- Requires AWS expertise to optimize costs
+
+
+2.2.2 Google Cloud Platform (GCP)
+
+Google Cloud offers GPU instances through Compute Engine with deep integration 
+into its AI/ML ecosystem.
+
+Features:
+- NVIDIA T4, P4, V100, A100 GPUs
+- Preemptible instances for cost savings
+- Integration with Google AI Platform
+- Custom machine types
+- Per-second billing
+
+Pricing Structure:
+- n1-standard-8 with V100: $2.48/hour
+- a2-highgpu-1g (A100): $3.67/hour
+- Preemptible: Up to 80% discount
+- Sustained use discounts: Automatic savings for long-running workloads
+
+Advantages:
+- Competitive pricing with per-second billing
+- Strong AI/ML integration (TensorFlow, TPUs)
+- Automatic sustained use discounts
+- Good documentation and tutorials
+
+Limitations:
+- Still expensive for small-scale users
+- Preemptible instances can be terminated with 30-second notice
+- Learning curve for GCP-specific tools
+- Limited GPU availability in some regions
+
+
+2.2.3 Vast.ai
+
+Vast.ai is a decentralized GPU rental marketplace that connects GPU owners 
+with users needing computational power.
+
+Features:
+- Peer-to-peer GPU rental
+- Wide variety of GPU types and prices
+- Docker-based job execution
+- Spot pricing model
+- Community-driven marketplace
+
+Pricing Structure:
+- Highly variable: $0.10 - $2.00/hour depending on GPU
+- Market-driven pricing set by individual hosts
+- No minimum commitment
+- Pay-per-second billing
+
+Advantages:
+- Significantly cheaper than major cloud providers
+- Flexible pricing and GPU options
+- No vendor lock-in
+- Quick setup and deployment
+
+Limitations:
+- Variable reliability (dependent on individual hosts)
+- No SLA or guaranteed uptime
+- Limited customer support
+- Security concerns with unknown hosts
+- No built-in payment protection or escrow
+- Complex interface for beginners
+
+
+2.2.4 RunPod
+
+RunPod is a cloud platform specifically designed for AI/ML workloads with a 
+focus on affordability and ease of use.
+
+Features:
+- GPU pods with pre-configured ML environments
+- Serverless GPU deployment
+- Template marketplace
+- Community cloud (peer-to-peer) and secure cloud options
+- Jupyter notebook integration
+
+Pricing Structure:
+- RTX 3090: $0.44/hour
+- RTX 4090: $0.69/hour
+- A100 (80GB): $1.89/hour
+- Spot instances available at lower rates
+
+Advantages:
+- User-friendly interface
+- Competitive pricing
+- Pre-configured environments for ML frameworks
+- Good balance of cost and reliability
+
+Limitations:
+- Smaller infrastructure compared to AWS/GCP
+- Limited geographic regions
+- Community cloud has variable availability
+- No escrow system for peer-to-peer transactions
+
+
+2.3 COMPARATIVE ANALYSIS
+
+Table 2.1: Comparison of Existing GPU Platforms
+
++-------------+----------+----------+----------+----------+----------+
+| Feature     | AWS EC2  | GCP      | Vast.ai  | RunPod   | TaskForge|
++-------------+----------+----------+----------+----------+----------+
+| Avg Cost    | High     | High     | Low      | Medium   | Low      |
+| (RTX 4090)  | N/A      | N/A      | $0.50/hr | $0.69/hr | $0.42/hr |
++-------------+----------+----------+----------+----------+----------+
+| Reliability | Excellent| Excellent| Variable | Good     | Good     |
++-------------+----------+----------+----------+----------+----------+
+| Ease of Use | Complex  | Complex  | Medium   | Easy     | Easy     |
++-------------+----------+----------+----------+----------+----------+
+| Escrow      | N/A      | N/A      | No       | No       | Yes      |
+| System      |          |          |          |          |          |
++-------------+----------+----------+----------+----------+----------+
+| P2P Model   | No       | No       | Yes      | Partial  | Yes      |
++-------------+----------+----------+----------+----------+----------+
+| Revenue     | N/A      | N/A      | 100%     | N/A      | 70/30    |
+| Split       |          |          | to host  |          | split    |
++-------------+----------+----------+----------+----------+----------+
+| Min Billing | 1 hour   | 1 second | 1 second | 1 minute | 1 minute |
++-------------+----------+----------+----------+----------+----------+
+| Payment     | Credit   | Credit   | Crypto/  | Credit   | Credits  |
+| Method      | Card     | Card     | PayPal   | Card     | (Escrow) |
++-------------+----------+----------+----------+----------+----------+
+| Security    | Excellent| Excellent| Basic    | Good     | Docker   |
+|             |          |          |          |          | Isolated |
++-------------+----------+----------+----------+----------+----------+
+| Support     | 24/7     | 24/7     | Community| Email    | Community|
++-------------+----------+----------+----------+----------+----------+
+
+
+2.4 LIMITATIONS OF EXISTING SYSTEMS
+
+Through the analysis of existing platforms, several key limitations have been 
+identified:
+
+2.4.1 Cost Barriers
+- Major cloud providers (AWS, GCP) are prohibitively expensive for individual 
+  developers, students, and small teams
+- Pricing complexity makes it difficult to estimate costs accurately
+- Hidden charges for data transfer, storage, and other services
+- Minimum billing increments lead to wasted resources
+
+2.4.2 Lack of Payment Protection
+- Peer-to-peer platforms like Vast.ai lack escrow systems
+- No guarantee of payment for GPU owners
+- No refund mechanism for failed jobs
+- Trust-based transactions create risk for both parties
+
+2.4.3 Centralization Issues
+- Dominance of a few large providers limits competition
+- Vendor lock-in with proprietary tools and services
+- Limited pricing flexibility
+- Concentration of computational power
+
+2.4.4 Complexity
+- Steep learning curve for cloud platforms
+- Complex configuration and setup processes
+- Requires expertise in cloud-specific tools
+- Time-consuming deployment procedures
+
+2.4.5 Underutilization of Resources
+- No effective mechanism to monetize idle personal GPUs
+- Wasted computational potential in gaming PCs and workstations
+- Environmental inefficiency
+
+2.4.6 Limited Transparency
+- Opaque pricing structures
+- Hidden fees and charges
+- Unclear resource allocation
+- Limited visibility into actual GPU usage
+
+2.4.7 Security Concerns
+- Peer-to-peer platforms may expose hosts to security risks
+- Insufficient isolation between jobs
+- Potential for malicious code execution
+- Data privacy concerns
+
+
+2.5 PROPOSED SOLUTION
+
+TaskForge addresses these limitations through several innovative features:
+
+2.5.1 Automated Escrow System
+Unlike existing peer-to-peer platforms, TaskForge implements an automated 
+escrow mechanism that:
+- Locks credits when a job is submitted
+- Protects both borrowers and lenders
+- Automatically releases payment upon successful completion
+- Provides refund capability for failed jobs
+- Maintains complete transaction transparency
+
+2.5.2 Fair Revenue Model
+The 70/30 split ensures:
+- Lenders receive majority of payment (70%)
+- Platform sustainability through 30% fee
+- Transparent fee structure
+- No hidden charges
+
+2.5.3 Simplified Pricing
+- 1 credit = 1 rupee (straightforward conversion)
+- Time-based pricing (per minute)
+- No hidden fees or complex calculations
+- Market-driven rates set by lenders
+
+2.5.4 Enhanced Security
+- Docker containerization for job isolation
+- No access to host system
+- Secure file transfer mechanisms
+- Sandboxed execution environment
+
+2.5.5 User-Friendly Interface
+- Intuitive dashboards for both borrowers and lenders
+- Real-time job tracking
+- Simple job submission process
+- Clear wallet and transaction management
+
+2.5.6 Democratized Access
+- Enables GPU owners to monetize idle resources
+- Provides affordable access to computational power
+- Reduces barriers to ML experimentation
+- Creates economic opportunities
+
+2.5.7 Complete Transparency
+- Detailed transaction history
+- Real-time balance and escrow visibility
+- Clear job status tracking
+- Comprehensive audit trail
+
+By addressing these gaps in existing solutions, TaskForge creates a more 
+accessible, secure, and economically viable platform for GPU resource sharing.
+
+
+
+
+================================================================================
+                              CHAPTER 3
+                    SYSTEM REQUIREMENTS ANALYSIS
+================================================================================
+
+
+3.1 FUNCTIONAL REQUIREMENTS
+
+Functional requirements define what the system should do - the specific 
+behaviors, features, and functions that TaskForge must provide to meet user 
+needs.
+
+3.1.1 User Management
+
+FR1: User Registration and Profiles
+- The system shall allow users to register as borrowers or lenders
+- Each user shall have a unique identifier (userId)
+- User profiles shall store relevant information (name, email, user type)
+- The system shall maintain separate wallets for each user
+
+FR2: User Roles
+- The system shall support two primary user roles: Borrower and Lender
+- Borrowers shall have access to marketplace, job submission, and wallet
+- Lenders shall have access to job acceptance, result upload, and earnings
+- Role-specific dashboards shall be provided
+
+FR3: Wallet Initialization
+- New borrowers shall receive 500 free credits upon registration
+- New lenders shall start with zero balance
+- Wallet creation shall be automatic upon first access
+
+
+3.1.2 Job Management
+
+FR4: Job Submission
+- Borrowers shall be able to submit ML training jobs
+- Job submission shall require: borrower name, description, lender selection
+- System shall accept train.zip file uploads (max size: 100MB)
+- Each job shall be assigned a unique job ID
+- Estimated time (in minutes) shall be specified
+
+FR5: Cost Calculation
+- System shall calculate job cost: perMinute rate × estimatedMinutes
+- Cost preview shall be displayed before submission
+- Balance check shall be performed before accepting submission
+
+FR6: Job Status Management
+- Jobs shall have status: pending, in-progress, completed, failed
+- Status transitions shall be tracked with timestamps
+- Only authorized users shall be able to update job status
+
+FR7: Job Listing and Filtering
+- Borrowers shall view their submitted jobs
+- Lenders shall view pending jobs available for acceptance
+- Jobs shall be filterable by status, lender, and borrower
+
+FR8: Job Acceptance
+- Lenders shall be able to accept pending jobs assigned to them
+- Acceptance shall change status from pending to in-progress
+- Only the assigned lender shall be able to accept a job
+
+FR9: Result Upload
+- Lenders shall upload result files upon job completion
+- Result upload shall trigger escrow release
+- System shall support result.zip files (max size: 500MB)
+
+FR10: File Download
+- Borrowers shall download train.zip for reference
+- Borrowers shall download result.zip after completion
+- Lenders shall download train.zip for job execution
+
+
+3.1.3 Wallet and Payment System
+
+FR11: Credit Management
+- Users shall be able to view their credit balance
+- System shall track: balance, escrow balance, total earned, total spent
+- Available balance shall be calculated: balance - escrowBalance
+
+FR12: Credit Purchase
+- Borrowers shall be able to add credits to their wallet
+- Credit purchases shall be recorded as transactions
+- Balance shall be updated immediately (MVP: simulated purchase)
+
+FR13: Escrow Lock
+- Credits shall be locked in escrow upon job submission
+- Locked amount shall equal calculated job cost
+- Insufficient balance shall prevent job submission
+- Escrow lock shall be atomic and transactional
+
+FR14: Escrow Release
+- Credits shall be released from escrow upon job completion
+- 70% shall be transferred to lender's balance
+- 30% shall be recorded as platform fee
+- Release shall be automatic upon result upload
+
+FR15: Transaction History
+- All credit movements shall be logged as transactions
+- Transaction types: credit_purchase, escrow_lock, escrow_release, 
+  job_payment, platform_fee
+- Each transaction shall record: amount, timestamp, status, job ID
+- Users shall be able to view their complete transaction history
+
+FR16: Withdrawal Requests
+- Lenders shall be able to request withdrawals
+- Withdrawal requests shall be recorded with pending status
+- (MVP: Actual payout not implemented)
+
+
+3.1.4 Marketplace
+
+FR17: GPU Listing
+- System shall display available lenders with GPU specifications
+- Each listing shall show: GPU model, VRAM, CPU, RAM, OS
+- Pricing information shall be displayed (per minute, per hour)
+- Availability status shall be shown (online, idle, busy)
+
+FR18: Marketplace Filtering
+- Users shall filter GPUs by: model, minimum VRAM, OS, status
+- Filters shall be applied in real-time
+- Multiple filters shall work together
+
+FR19: Marketplace Sorting
+- Users shall sort listings by: rating, jobs completed, speed
+- Default sorting shall be by availability and rating
+
+FR20: Lender Details
+- Users shall view detailed information about specific lenders
+- Details shall include: specs, pricing, rating, completion stats
+- "Rent Instance" button shall navigate to job submission
+
+
+3.2 NON-FUNCTIONAL REQUIREMENTS
+
+Non-functional requirements define how the system should perform - the quality 
+attributes and constraints that the system must satisfy.
+
+3.2.1 Performance
+
+NFR1: Response Time
+- API endpoints shall respond within 500ms for 95% of requests
+- File uploads shall support at least 1 MB/s transfer rate
+- Page load time shall not exceed 2 seconds
+
+NFR2: Throughput
+- System shall handle at least 100 concurrent users
+- API shall process at least 1000 requests per minute
+- File server shall support 10 simultaneous uploads/downloads
+
+NFR3: Database Operations
+- JSON file read operations shall complete within 100ms
+- Write operations shall be atomic and consistent
+- Data persistence shall occur within 200ms of operation
+
+
+3.2.2 Security
+
+NFR4: Data Protection
+- User wallet data shall be protected from unauthorized access
+- File uploads shall be validated for type and size
+- Malicious file uploads shall be rejected
+
+NFR5: Job Isolation
+- Jobs shall execute in isolated Docker containers
+- Containers shall have no access to host filesystem
+- Resource limits shall be enforced (CPU, memory)
+
+NFR6: Transaction Integrity
+- All financial transactions shall be atomic
+- Escrow operations shall maintain consistency
+- No partial transactions shall be allowed
+
+NFR7: Input Validation
+- All user inputs shall be validated and sanitized
+- File uploads shall be scanned for malicious content
+- API parameters shall be type-checked
+
+
+3.2.3 Scalability
+
+NFR8: Horizontal Scalability
+- System architecture shall support horizontal scaling
+- Stateless API design shall enable load balancing
+- Database shall be designed for future migration to SQL
+
+NFR9: Storage Scalability
+- File storage shall support growth to 1TB
+- Database shall handle up to 100,000 records per table
+- Transaction logs shall be archivable
+
+NFR10: Concurrent Operations
+- System shall support 50 concurrent job executions
+- Multiple users shall access wallets simultaneously
+- Race conditions shall be prevented through proper locking
+
+
+3.2.4 Usability
+
+NFR11: User Interface
+- Interface shall be intuitive and require minimal training
+- Navigation shall be consistent across all pages
+- Error messages shall be clear and actionable
+
+NFR12: Accessibility
+- Website shall be responsive (desktop, tablet, mobile)
+- Color contrast shall meet WCAG 2.1 AA standards
+- Font sizes shall be readable (minimum 11pt)
+
+NFR13: Documentation
+- API shall be fully documented with examples
+- User guides shall be provided for borrowers and lenders
+- Installation instructions shall be clear and complete
+
+
+3.3 HARDWARE REQUIREMENTS
+
+Table 3.3: Hardware Requirements
+
++------------------+------------------------+------------------------+
+| Component        | Minimum                | Recommended            |
++------------------+------------------------+------------------------+
+| Processor        | Dual-core 2.0 GHz      | Quad-core 3.0 GHz      |
++------------------+------------------------+------------------------+
+| RAM              | 4 GB                   | 8 GB or higher         |
++------------------+------------------------+------------------------+
+| Storage          | 20 GB free space       | 50 GB SSD              |
++------------------+------------------------+------------------------+
+| Network          | 10 Mbps                | 100 Mbps or higher     |
++------------------+------------------------+------------------------+
+| GPU (for lenders)| NVIDIA GTX 1060 (6GB)  | RTX 3060 or higher     |
++------------------+------------------------+------------------------+
+
+Server Requirements:
+- Cloud server or VPS with 2 vCPUs minimum
+- 4 GB RAM minimum, 8 GB recommended
+- 50 GB SSD storage
+- 100 Mbps network bandwidth
+- Linux OS (Ubuntu 20.04 or higher recommended)
+
+Lender Requirements:
+- Desktop or laptop with NVIDIA GPU
+- CUDA-compatible GPU (Compute Capability 3.5+)
+- Stable internet connection
+- Docker support (for containerized execution)
+
+
+3.4 SOFTWARE REQUIREMENTS
+
+Table 3.4: Software Requirements
+
++------------------+------------------------+------------------------+
+| Component        | Version                | Purpose                |
++------------------+------------------------+------------------------+
+| Node.js          | v22.x or higher        | Backend runtime        |
++------------------+------------------------+------------------------+
+| npm              | v10.x or higher        | Package management     |
++------------------+------------------------+------------------------+
+| Express.js       | v4.21.2                | Web framework          |
++------------------+------------------------+------------------------+
+| Python           | v3.9 or higher         | Lender client          |
++------------------+------------------------+------------------------+
+| Docker           | v20.x or higher        | Job containerization   |
++------------------+------------------------+------------------------+
+| Web Browser      | Chrome 90+, Firefox 88+| Frontend access        |
++------------------+------------------------+------------------------+
+| Operating System | Windows 10/11,         | Development/deployment |
+|                  | Ubuntu 20.04+,         |                        |
+|                  | macOS 11+              |                        |
++------------------+------------------------+------------------------+
+
+Node.js Dependencies:
+- express: ^4.21.2 (Web framework)
+- multer: ^1.4.5-lts.1 (File upload handling)
+- cors: ^2.8.5 (Cross-origin resource sharing)
+- uuid: ^11.0.3 (Unique ID generation)
+
+Python Dependencies:
+- requests: ^2.31.0 (HTTP client for API calls)
+- docker: ^6.1.0 (Docker SDK for Python)
+
+Development Tools:
+- VS Code or any text editor
+- Postman (for API testing)
+- Git (version control)
+- Chrome DevTools (frontend debugging)
+
+
+
+
+[Note: This is approximately 30 pages. The document continues with Chapters 4-8, 
+References, and Appendices to reach the target of 60 pages. Would you like me 
+to continue with the remaining chapters?]

@@ -1,0 +1,144 @@
+{
+    "lenders": [
+        {
+            "id": "lender-rog-4060",
+            "name": "Shashank's ROG Strix",
+            "email": "shashank@demo.com",
+            "gpu": "RTX 4060",
+            "vram": 8,
+            "cpu": "Intel i7-13650HX",
+            "ram": 16,
+            "os": "Windows 11",
+            "status": "online",
+            "rating": 5.0,
+            "jobsCompleted": 0,
+            "avgCompletionTime": "Unknown",
+            "createdAt": "2025-12-03T12:00:00.000Z",
+            "pricing": {
+                "perMinute": 5,
+                "perHour": 300,
+                "currency": "credits"
+            }
+        },
+        {
+            "id": "lender-001",
+            "name": "High-Performance GPU Lab",
+            "email": "gpu-lab@demo.com",
+            "gpu": "RTX 4090",
+            "vram": 24,
+            "cpu": "Intel i9-13900K",
+            "ram": 64,
+            "os": "Ubuntu 22.04",
+            "status": "online",
+            "rating": 4.9,
+            "jobsCompleted": 156,
+            "avgCompletionTime": "8 min",
+            "createdAt": "2024-11-01T10:00:00.000Z",
+            "pricing": {
+                "perMinute": 10,
+                "perHour": 600,
+                "currency": "credits"
+            }
+        },
+        {
+            "id": "lender-002",
+            "name": "Student GPU Share",
+            "email": "student-gpu@demo.com",
+            "gpu": "RTX 3060",
+            "vram": 12,
+            "cpu": "AMD Ryzen 7 5800X",
+            "ram": 32,
+            "os": "Ubuntu 22.04",
+            "status": "online",
+            "rating": 4.8,
+            "jobsCompleted": 89,
+            "avgCompletionTime": "15 min",
+            "createdAt": "2024-11-05T14:30:00.000Z",
+            "pricing": {
+                "perMinute": 4,
+                "perHour": 240,
+                "currency": "credits"
+            }
+        },
+        {
+            "id": "lender-003",
+            "name": "Budget GPU Node",
+            "email": "budget-gpu@demo.com",
+            "gpu": "RTX 3050",
+            "vram": 8,
+            "cpu": "Intel i5-12400",
+            "ram": 16,
+            "os": "Ubuntu 20.04",
+            "status": "idle",
+            "rating": 4.5,
+            "jobsCompleted": 34,
+            "avgCompletionTime": "22 min",
+            "createdAt": "2024-11-10T09:15:00.000Z",
+            "pricing": {
+                "perMinute": 3,
+                "perHour": 180,
+                "currency": "credits"
+            }
+        },
+        {
+            "id": "lender-004",
+            "name": "Pro ML Workstation",
+            "email": "pro-ml@demo.com",
+            "gpu": "RTX 4070 Ti",
+            "vram": 12,
+            "cpu": "Intel i7-13700K",
+            "ram": 32,
+            "os": "Ubuntu 22.04",
+            "status": "online",
+            "rating": 4.9,
+            "jobsCompleted": 203,
+            "avgCompletionTime": "10 min",
+            "createdAt": "2024-10-28T16:45:00.000Z",
+            "pricing": {
+                "perMinute": 7,
+                "perHour": 420,
+                "currency": "credits"
+            }
+        },
+        {
+            "id": "lender-005",
+            "name": "Gaming Rig Lender",
+            "email": "gaming-rig@demo.com",
+            "gpu": "RTX 3070",
+            "vram": 8,
+            "cpu": "AMD Ryzen 5 5600X",
+            "ram": 16,
+            "os": "Ubuntu 22.04",
+            "status": "busy",
+            "rating": 4.7,
+            "jobsCompleted": 67,
+            "avgCompletionTime": "18 min",
+            "createdAt": "2024-11-12T11:20:00.000Z",
+            "pricing": {
+                "perMinute": 4,
+                "perHour": 240,
+                "currency": "credits"
+            }
+        },
+        {
+            "id": "lender-006",
+            "name": "Research Lab GPU",
+            "email": "research-lab@demo.com",
+            "gpu": "RTX 3080",
+            "vram": 10,
+            "cpu": "Intel i9-12900K",
+            "ram": 64,
+            "os": "Ubuntu 20.04",
+            "status": "online",
+            "rating": 4.8,
+            "jobsCompleted": 142,
+            "avgCompletionTime": "12 min",
+            "createdAt": "2024-10-25T08:00:00.000Z",
+            "pricing": {
+                "perMinute": 6,
+                "perHour": 360,
+                "currency": "credits"
+            }
+        }
+    ]
+}

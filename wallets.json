@@ -1,0 +1,25 @@
+{
+  "wallets": [
+    {
+      "userId": "user-demo",
+      "userType": "borrower",
+      "balance": 550,
+      "escrowBalance": 0,
+      "totalEarned": 0,
+      "totalSpent": 150,
+      "createdAt": "2025-12-03T12:00:00.000Z",
+      "updatedAt": "2025-12-03T13:34:13.570Z"
+    },
+    {
+      "userId": "lender-rog-4060",
+      "userType": "lender",
+      "balance": 150,
+      "escrowBalance": 0,
+      "totalEarned": 150,
+      "totalSpent": 0,
+      "pendingWithdrawal": 0,
+      "createdAt": "2025-12-03T12:00:00.000Z",
+      "updatedAt": "2025-12-03T13:34:13.571Z"
+    }
+  ]
+}
