@@ -93,12 +93,12 @@
         }
 
         .balance-card {
-            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-secondary) 100%);
+            background: #000000;
             border-radius: 15px;
             padding: 2.5rem;
             margin-bottom: 2rem;
             color: white;
-            box-shadow: 0 10px 30px rgba(6, 182, 212, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
         }
 
         .balance-amount {
@@ -290,7 +290,7 @@
 
     <div class="container">
         <div class="page-header">
-            <h1>💰 My Wallet</h1>
+            <h1>My Wallet</h1>
             <p>Manage your credits and transactions</p>
         </div>
 
@@ -314,12 +314,12 @@
                     <strong>Total Spent:</strong> <span id="totalSpent">-</span> credits
                 </div>
             </div>
-            <button class="btn btn-primary" onclick="openAddCreditsModal()">➕ Add Credits</button>
+            <button class="btn btn-primary" onclick="openAddCreditsModal()">Add Credits</button>
         </div>
 
         <!-- Transaction History -->
         <div class="section-card">
-            <h2>📜 Transaction History</h2>
+            <h2>Transaction History</h2>
             <div id="transactionsList">
                 <div class="empty-state">Loading transactions...</div>
             </div>
@@ -423,12 +423,12 @@
 
         function formatTransactionType(type) {
             const types = {
-                'credit_purchase': '💳 Credit Purchase',
-                'escrow_lock': '🔒 Escrow Lock',
-                'escrow_release': '📤 Escrow Release',
-                'escrow_refund': '↩️ Refund',
-                'job_payment': '💰 Job Payment',
-                'withdrawal_request': '🏦 Withdrawal'
+                'credit_purchase': 'Credit Purchase',
+                'escrow_lock': 'Escrow Lock',
+                'escrow_release': 'Escrow Release',
+                'escrow_refund': 'Refund',
+                'job_payment': 'Job Payment',
+                'withdrawal_request': 'Withdrawal'
             };
             return types[type] || type;
         }
