@@ -37,7 +37,7 @@ test("foundation stores job objects privately and retains data", () => {
   foundationTemplate.hasResourceProperties("AWS::RDS::DBInstance", {
     PubliclyAccessible: false,
     DeletionProtection: true,
-    BackupRetentionPeriod: 7,
+    BackupRetentionPeriod: 0,
     MultiAZ: false
   });
   foundationTemplate.hasResourceProperties("AWS::ElastiCache::ReplicationGroup", {
@@ -45,6 +45,7 @@ test("foundation stores job objects privately and retains data", () => {
     AtRestEncryptionEnabled: true,
     NumCacheClusters: 1
   });
+  foundationTemplate.resourceCountIs("AWS::Lambda::Function", 0);
 });
 
 test("application uses CloudFront HTTPS and a private ALB for three private Fargate services", () => {

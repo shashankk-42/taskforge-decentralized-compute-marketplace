@@ -39,7 +39,7 @@ export class FoundationStack extends Stack {
   readonly githubPlanRole?: iam.Role;
 
   constructor(scope: Construct, id: string, props: FoundationStackProps) {
-    super(scope, id, props);
+    super(scope, id, { ...props, terminationProtection: !props.ephemeralDemo });
 
     const publicAppOrigin = process.env.TASKFORGE_PUBLIC_APP_ORIGIN;
 
@@ -132,7 +132,9 @@ export class FoundationStack extends Stack {
       storageType: rds.StorageType.GP3,
       storageEncrypted: true,
       multiAz: false,
-      backupRetention: Duration.days(7),
+      // The Skill Builder Free plan rejects RDS backup retention above zero.
+      // Take a manual snapshot before teardown instead of upgrading the project.
+      backupRetention: Duration.days(0),
       deletionProtection: !props.ephemeralDemo,
       publiclyAccessible: false,
       autoMinorVersionUpgrade: true,

@@ -112,3 +112,5 @@ The CloudFront viewer protocol redirects to HTTPS. The CloudFront-to-ALB origin 
 3. Keep `CDKToolkit`. Verify no TaskForge NAT gateway, ALB, ECS services, RDS, ElastiCache, CloudFront distribution, S3 objects, or ECR images remain. Recheck AWS Settings > Billing and remaining credits.
 
 Future features can be implemented on branches, validated by CI, and shipped with a reviewed CDK diff plus the same manual approval gate. Redeploying after teardown may create a new CloudFront hostname.
+> **Skill Builder Free plan:** RDS rejected automated backup retention above zero during deployment. The pilot therefore disables automated RDS backups to stay on the Free plan. Before destroying the Foundation stack after the demo, create and verify a manual DB snapshot and export required records. No plan upgrade is required.
+
