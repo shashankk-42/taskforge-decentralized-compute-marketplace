@@ -1,0 +1,233 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String?
+  googleSub     String?  @unique
+  role          Role     @default(BORROWER)
+  emailVerified DateTime?
+  createdAt     DateTime @default(now())
+  lenderProfile Lender?
+  wallet        Wallet?
+  borrowerJobs  Job[]    @relation("borrower")
+  payments      Payment[]
+  withdrawals   Withdrawal[]
+}
+
+model Lender {
+  id              String       @id @default(cuid())
+  userId          String       @unique
+  user            User         @relation(fields: [userId], references: [id])
+  apiKeyHash      String       @unique
+  status          LenderStatus @default(OFFLINE)
+  tier            LenderTier   @default(VERIFIED)
+  gpuModel        String
+  vramGb          Int
+  cudaVersion     String
+  cpuModel        String?
+  ramGb           Int?
+  os              String?
+  pricePerMinute  Decimal      @db.Decimal(10, 2)
+  rating          Decimal      @default(0) @db.Decimal(3, 2)
+  jobsCompleted   Int          @default(0)
+  lastHeartbeatAt DateTime?
+  jobs            Job[]        @relation("lender")
+}
+
+model Job {
+  id               String       @id @default(cuid())
+  borrowerId       String
+  borrower         User         @relation("borrower", fields: [borrowerId], references: [id])
+  lenderId         String?
+  lender           Lender?      @relation("lender", fields: [lenderId], references: [id])
+  status           JobStatus    @default(QUEUED)
+  description      String
+  trainObjectKey   String
+  trainUploadObjectKey String?
+  trainUploadedAt  DateTime?
+  resultObjectKey  String?
+  resultUploadObjectKey String?
+  objectsDeletedAt DateTime?
+  estimatedMinutes Int
+  pricePerMinute   Decimal      @db.Decimal(10, 2)
+  totalCredits     Decimal      @db.Decimal(12, 2)
+  escrowStatus     EscrowStatus @default(LOCKED)
+  errorReason      String?
+  queuedAt         DateTime     @default(now())
+  acceptedAt       DateTime?
+  startedAt        DateTime?
+  completedAt      DateTime?
+  failedAt         DateTime?
+  retries          Int          @default(0)
+  platformLedgerEntry PlatformLedgerEntry?
+}
+
+model Wallet {
+  userId        String  @id
+  user          User    @relation(fields: [userId], references: [id])
+  balance       Decimal @default(0) @db.Decimal(12, 2)
+  escrowBalance Decimal @default(0) @db.Decimal(12, 2)
+  totalEarned   Decimal @default(0) @db.Decimal(12, 2)
+  totalSpent    Decimal @default(0) @db.Decimal(12, 2)
+  version       Int     @default(0)
+}
+
+model Transaction {
+  id               String   @id @default(cuid())
+  userId           String
+  type             TxType
+  amount           Decimal  @db.Decimal(12, 2)
+  balanceBefore    Decimal  @db.Decimal(12, 2)
+  balanceAfter     Decimal  @db.Decimal(12, 2)
+  jobId            String?
+  razorpayPaymentId String?
+  razorpayOrderId   String?
+  metadata         Json?
+  createdAt        DateTime @default(now())
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  userId            String
+  user              User          @relation(fields: [userId], references: [id])
+  provider          String        @default("RAZORPAY")
+  providerOrderId   String?       @unique
+  providerPaymentId String?       @unique
+  idempotencyKey    String
+  amount            Decimal       @db.Decimal(12, 2)
+  currency          String        @default("INR")
+  status            PaymentStatus @default(CREATING)
+  failureReason     String?
+  createdAt         DateTime      @default(now())
+  paidAt            DateTime?
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+}
+
+model PaymentWebhookEvent {
+  id                String              @id @default(cuid())
+  providerEventId   String              @unique
+  eventType         String
+  providerOrderId   String?
+  providerPaymentId String?
+  processingNote    String?
+  status            WebhookEventStatus   @default(RECEIVED)
+  receivedAt        DateTime            @default(now())
+  processedAt       DateTime?
+}
+
+model PlatformLedgerEntry {
+  id            String   @id @default(cuid())
+  jobId         String   @unique
+  job           Job      @relation(fields: [jobId], references: [id])
+  grossAmount   Decimal  @db.Decimal(12, 2)
+  lenderShare   Decimal  @db.Decimal(12, 2)
+  platformFee   Decimal  @db.Decimal(12, 2)
+  createdAt     DateTime @default(now())
+}
+
+model Withdrawal {
+  id          String           @id @default(cuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id])
+  amount      Decimal          @db.Decimal(12, 2)
+  method      WithdrawalMethod
+  destination String
+  status      WithdrawalStatus @default(QUEUED)
+  payoutReference String?
+  failureReason   String?
+  processedAt DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  jobId      String   @unique
+  borrowerId String
+  lenderId   String
+  rating     Int
+  comment    String?
+  createdAt  DateTime @default(now())
+}
+
+enum Role {
+  BORROWER
+  LENDER
+  ADMIN
+}
+
+enum LenderStatus {
+  OFFLINE
+  ONLINE
+  BUSY
+}
+
+enum LenderTier {
+  VERIFIED
+  PRO
+  ENTERPRISE
+}
+
+enum JobStatus {
+  QUEUED
+  ASSIGNED
+  RUNNING
+  COMPLETED
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+enum EscrowStatus {
+  LOCKED
+  RELEASED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  CREATING
+  PENDING
+  PAID
+  FAILED
+}
+
+enum WebhookEventStatus {
+  RECEIVED
+  PROCESSED
+  IGNORED
+  UNMATCHED
+}
+
+enum TxType {
+  CREDIT_PURCHASE
+  ESCROW_LOCK
+  ESCROW_RELEASE
+  JOB_PAYMENT
+  PLATFORM_FEE
+  WITHDRAWAL_REQUEST
+  WITHDRAWAL_PAID
+  WITHDRAWAL_REFUND
+  REFUND
+}
+
+enum WithdrawalMethod {
+  UPI
+  BANK
+}
+
+enum WithdrawalStatus {
+  QUEUED
+  PROCESSING
+  PAID
+  FAILED
+}

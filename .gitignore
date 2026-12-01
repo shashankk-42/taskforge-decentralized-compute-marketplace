@@ -2,16 +2,30 @@
 node_modules/
 package-lock.json
 
+# Monorepo and build
+.turbo/
+**/.next/
+**/dist/
+**/build/
+**/.cache/
+coverage/
+.nyc_output/
+infra/cdk.out/
+
 # Environment variables
 .env
 .env.local
 .env.production
 
-# Uploaded files (keep structure, ignore content)
+# Runtime artifacts
 uploads/*.zip
 uploads/*.tar.gz
+uploads/jobs/
 results/*.zip
 results/*.tar.gz
+results/jobs/
+workspace/
+processed_jobs.txt
 
 # Logs
 *.log
@@ -30,24 +44,14 @@ desktop.ini
 *.swo
 *~
 
-# Temporary files
-*.tmp
-*.temp
-.cache/
+# Python
+__pycache__/
+*.pyc
+.venv/
 
-# Build outputs
-dist/
-build/
+# Docker/hosting
+.vercel
 
-# Backup files
+# backups
 *.backup
 *.bak
-marketplace.html.backup
-wallets.json.backup
-
-# Test files
-coverage/
-.nyc_output/
-
-# Docker
-.dockerignore

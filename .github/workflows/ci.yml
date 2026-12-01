@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm infra:test
+      - run: pnpm infra:synth
+      - name: Build deployable service images
+        run: |
+          docker build -f docker/web.Dockerfile -t taskforge-web:ci .
+          docker build -f docker/api.Dockerfile -t taskforge-api:ci .
+          docker build -f docker/worker.Dockerfile -t taskforge-worker:ci .

@@ -1,0 +1,8 @@
+{
+  "app": "npx tsx bin/taskforge.ts",
+  "context": {
+    "@aws-cdk/core:checkSecretUsage": true,
+    "@aws-cdk/aws-ecs:arnFormatIncludesClusterName": true,
+    "@aws-cdk/core:defaultCrossStackReferences": "strong"
+  }
+}

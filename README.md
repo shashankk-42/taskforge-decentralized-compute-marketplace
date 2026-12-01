@@ -1,138 +1,96 @@
-# 🚀 TaskForge - Decentralized GPU Marketplace
+## TaskForge
 
-**TaskForge** is a peer-to-peer GPU rental marketplace that connects ML researchers and developers (borrowers) who need computational power with GPU owners (lenders) who want to monetize their idle hardware. The platform features an off-chain credits system with automated escrow payments and a 70/30 revenue split.
+TaskForge is a peer-to-peer GPU rental marketplace for AI/ML training workloads.
 
----
+This repository has been restructured into a production-focused monorepo with:
 
-## 📋 Table of Contents
+- `apps/web`: Next.js 14 application
+- `apps/api`: versioned API (`/api/v1`) with auth, wallet, jobs, webhooks
+- `apps/worker`: BullMQ background workers
+- `apps/lender-cli`: Python Typer client (`taskforge` CLI)
+- `packages/db`: Prisma schema and migrations
 
-- [Overview](#overview)
-- [Tech Stack](#tech-stack)
-- [Architecture](#architecture)
-- [Features](#features)
-- [Project Structure](#project-structure)
-- [Backend Documentation](#backend-documentation)
-- [Frontend Documentation](#frontend-documentation)
-- [Database Schema](#database-schema)
-- [API Documentation](#api-documentation)
-- [Credits & Escrow System](#credits--escrow-system)
-- [Revenue Model](#revenue-model)
-- [Installation & Setup](#installation--setup)
-- [Usage Guide](#usage-guide)
-- [Docker Support](#docker-support)
-- [Future Roadmap](#future-roadmap)
+## Quickstart
 
----
+1. Copy `.env.example` to `.env` and fill required values.
+2. Start local dependencies:
+   - `docker compose up -d postgres redis minio minio-init`
+3. Install monorepo deps:
+   - `corepack enable`
+   - `pnpm install`
+4. Run all apps:
+   - `pnpm dev`
 
-## 🎯 Overview
+### Phone-to-PC LAN test
 
-TaskForge solves the problem of expensive and inaccessible GPU resources for ML training by creating a decentralized marketplace where:
+The web app and API must be reachable from the phone on the same private Wi-Fi. Set
+`NEXT_PUBLIC_API_URL=http://192.168.1.4:4000` in the root `.env` and restart the web
+app; `NEXT_PUBLIC_API_URL` is embedded when Next.js starts/builds. On the phone, open
+`http://192.168.1.4:3000` and verify `http://192.168.1.4:4000/health` returns JSON.
+If either address is unreachable from the phone, allow inbound ports 3000 and 4000
+on the Windows private-network firewall only.
 
-- **Borrowers** can submit ML training jobs and rent GPUs at competitive rates
-- **Lenders** can monetize their idle GPUs by accepting training jobs
-- **TaskForge** facilitates secure transactions with automated escrow and takes a 30% platform fee
+The seeded GPU rows are demo listings and are deliberately offline. To register the
+PC's detected GPU, install the lender CLI with
+`python -m pip install -e .\apps\lender-cli`, then run `taskforge register` on the PC.
+The CLI prompts for a lender email/password and detects the GPU, VRAM, CPU, RAM, and
+OS. It saves the generated API key locally; keep that file private. Install an
+NVIDIA driver, Docker, and NVIDIA Container Toolkit. Build the GPU base image and
+restricted job runner locally:
+`docker build -f docker/gpu-base.Dockerfile -t taskforge-gpu:base .`
+`docker build --build-arg BASE_IMAGE=taskforge-gpu:base -f docker/job-runner.Dockerfile -t taskforge-gpu:local .`
+Then set
+`TASKFORGE_JOB_IMAGE=taskforge-gpu:local` in the PC's environment and run
+`taskforge start`. The agent must stay running to maintain its online heartbeat.
 
-### Key Differentiators
-- **Off-chain credits system** (1 credit = 1 rupee)
-- **Automated escrow** with instant payment release
-- **70/30 revenue split** (lenders get 70%, platform keeps 30%)
-- **Time-based pricing** (credits per minute)
-- **Docker containerization** for secure job execution
-- **Real-time job tracking** with status updates
+For phone-to-PC testing, open `/login/borrower` on the phone and sign in as a
+borrower (the local demo borrower login is available for testing). On the PC,
+open `/login/lender` and sign in with the same email/password used by
+`taskforge register`. Use **Pending Jobs** in the navigation to review and accept
+assigned work. The lender agent must remain running; after acceptance it downloads
+and executes the job on the GPU.
 
----
+Job submission requires selecting an online lender. Uploaded ZIPs are stored in
+private object storage (MinIO locally and S3 in the AWS pilot), linked to the job,
+escrowed, and dispatched through Redis/BullMQ.
+The lender runner uses Docker with networking disabled, a read-only container
+filesystem, dropped capabilities, and CPU/memory/process limits. Training scripts
+must be self-contained in the ZIP because dependencies cannot be downloaded during
+execution. The runner sets `TASKFORGE_OUTPUT_DIR` and collects new or modified files
+created beside `train.py` into the result archive.
 
-## 🛠️ Tech Stack
+After a lender accepts a job, the running agent starts a named Docker container in
+the background, extracts the archive, runs `train.py`, zips the generated results,
+and uploads them. The borrower's dashboard polls for completion, displays a
+notification, and offers a results download. Docker runs headlessly; it does not
+open a separate desktop window.
 
-### Backend
-- **Runtime**: Node.js v22.x
-- **Framework**: Express.js v4.21.2
-- **File Upload**: Multer v1.4.5-lts.1
-- **Unique IDs**: UUID v11.0.3
-- **CORS**: cors v2.8.5
-- **Data Storage**: JSON files (local filesystem)
+Start with a small, non-sensitive test archive. After submission, verify the job
+appears in the borrower job list as assigned/running and then completed. Do not
+upload credentials or data you do not have permission to share.
 
-### Frontend
-- **HTML5** with semantic markup
-- **CSS3** with custom properties (CSS variables)
-- **Vanilla JavaScript** (ES6+)
-- **Font**: Google Fonts - Orbitron
-- **Design**: Responsive, mobile-first approach
+## Repository Layout
 
-### DevOps
-- **Containerization**: Docker
-- **Python Client**: Python 3.x with requests library
-- **Process Management**: PM2 (recommended for production)
-
-### Data Storage
-- **Jobs**: `jobs.json`
-- **Lenders**: `lenders.json`
-- **Wallets**: `wallets.json`
-- **Transactions**: `transactions.json`
-- **Uploads**: `uploads/` directory
-- **Results**: `results/` directory
-
----
-
-## 🏗️ Architecture
-
-### System Architecture
-
+```text
+apps/
+  web/
+  api/
+  worker/
+  lender-cli/
+packages/
+  db/
+docker/
+infra/
+docs/
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                         FRONTEND                            │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐   │
-│  │  Home    │  │Marketplace│  │ Borrower │  │  Lender  │   │
-│  │  Page    │  │   Page    │  │   Page   │  │   Page   │   │
-│  └──────────┘  └──────────┘  └──────────┘  └──────────┘   │
-│       │              │              │              │         │
-│       └──────────────┴──────────────┴──────────────┘         │
-│                         │                                    │
-│                    Fetch API                                 │
-└─────────────────────────┼────────────────────────────────────┘
-                          │
-                          ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    EXPRESS.JS SERVER                        │
-│  ┌────────────────────────────────────────────────────┐    │
-│  │                  API Endpoints                      │    │
-│  │  /api/jobs          /api/marketplace               │    │
-│  │  /api/lenders       /api/wallet                    │    │
-│  └────────────────────────────────────────────────────┘    │
-│                          │                                   │
-│  ┌────────────────────────────────────────────────────┐    │
-│  │              Business Logic Layer                   │    │
-│  │  • Job Management    • Escrow System               │    │
-│  │  • Wallet Operations • Revenue Split (70/30)       │    │
-│  │  • File Handling     • Transaction Logging         │    │
-│  └────────────────────────────────────────────────────┘    │
-└─────────────────────────┼────────────────────────────────────┘
-                          │
-                          ▼
-┌─────────────────────────────────────────────────────────────┐
-│                   DATA PERSISTENCE                          │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐   │
-│  │ jobs.json│  │lenders   │  │ wallets  │  │transactions│  │
-│  │          │  │  .json   │  │  .json   │  │   .json    │  │
-│  └──────────┘  └──────────┘  └──────────┘  └──────────┘   │
-│                                                             │
-│  ┌──────────────────┐  ┌──────────────────┐               │
-│  │   uploads/       │  │    results/      │               │
-│  │  (train.zip)     │  │  (output files)  │               │
-│  └──────────────────┘  └──────────────────┘               │
-└─────────────────────────────────────────────────────────────┘
-                          │
-                          ▼
-┌─────────────────────────────────────────────────────────────┐
-│                   LENDER CLIENTS                            │
-│  ┌────────────────────────────────────────────────────┐    │
-│  │  Python Client (lender_client.py)                  │    │
-│  │  • Polls for jobs                                  │    │
-│  │  • Executes in Docker container                    │    │
-│  │  • Uploads results                                 │    │
-│  └────────────────────────────────────────────────────┘    │
-└─────────────────────────────────────────────────────────────┘
-```
+
+## Security and Reporting
+
+See `SECURITY.md` for vulnerability reporting and triage policy.
+
+## Contributing
+
+See `CONTRIBUTING.md` for branch, PR, and coding workflow.
 
 ### Data Flow
 
@@ -142,23 +100,63 @@ TaskForge solves the problem of expensive and inaccessible GPU resources for ML 
 2. Enters job details + uploads train.zip
 3. System calculates cost (perMinute × estimatedMinutes)
 4. Checks borrower's wallet balance
-5. Locks credits in escrow
-6. Creates job with status "pending"
-7. Returns success with creditsLocked amount
+5. Atomically locks credits in escrow and creates a queued job
+6. Stores the ZIP durably and links it to the job
+7. Enqueues the job for an online lender and returns the job record
 ```
 
 #### Job Execution Flow
 ```
-1. Lender client polls /api/jobs/pending
-2. Accepts job (status → "in-progress")
-3. Downloads train.zip
-4. Executes training in Docker container
-5. Uploads results
-6. System releases escrow:
+1. Worker assigns the queued job to the selected, online lender
+2. Lender agent polls assigned jobs and accepts one
+3. Agent downloads train.zip and executes it in the restricted Docker runner
+4. Agent uploads results; API marks completion
+5. System releases escrow:
    - 70% to lender's balance
    - 30% to TaskForge platform fee
-7. Job status → "completed"
+6. Job status → "completed"
 ```
+
+### Payments, escrow, and lender payouts
+
+Wallet top-ups use Razorpay **test mode only**. Set `RAZORPAY_KEY_ID` (must start
+with `rzp_test_`), `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` in the
+root `.env`. Configure Razorpay webhooks for `payment.captured`, `order.paid`,
+and `payment.failed` at `/api/v1/webhooks/razorpay`; a locally hosted API needs
+an HTTPS-reachable webhook URL. Checkout verifies the payment with Razorpay
+before adding credits, and duplicate provider events are recorded idempotently.
+Never put the key secret or webhook secret in the web app or source control.
+
+On successful result upload, escrow is released once: 70% is credited to the
+lender wallet and 30% is recorded in the platform ledger. Failed jobs return
+the full escrow to the borrower. Lenders can request a manual payout from the
+Lend GPU dashboard; an admin must record a payout reference or reject the
+request (which refunds the reserved balance). There are no automatic or live
+payouts.
+
+Create an admin using an existing account, then run this operator-only command
+from the repository root:
+
+```powershell
+corepack pnpm --filter @taskforge/api admin:promote -- admin@example.com
+```
+
+The account can then sign in at `/login/admin`. Public account registration
+does not permit the ADMIN role.
+
+For the existing local database, which predates Prisma migration tracking,
+first verify it contains the initial schema, then baseline it and apply the
+additive payment migration without resetting data:
+
+```powershell
+.\packages\db\node_modules\.bin\prisma.cmd migrate resolve --schema packages\db\prisma\schema.prisma --applied 20261130234000_initial_schema
+.\packages\db\node_modules\.bin\prisma.cmd migrate deploy --schema packages\db\prisma\schema.prisma
+.\packages\db\node_modules\.bin\prisma.cmd generate --schema packages\db\prisma\schema.prisma
+```
+
+For a fresh database, run `.\packages\db\node_modules\.bin\prisma.cmd migrate deploy --schema packages\db\prisma\schema.prisma`
+without resolving the baseline first. Stop API/worker processes before
+regenerating Prisma Client on Windows if they are holding the engine DLL open.
 
 ---
 
@@ -1111,7 +1109,8 @@ docker run --rm \
 - [x] Docker support
 
 ### Phase 2: Payment Integration
-- [ ] Razorpay integration for credit purchases
+- [x] Razorpay test-mode top-ups and payment history
+- [x] 70/30 escrow accounting and manual lender payout queue
 - [ ] Automated withdrawals for lenders
 - [ ] Invoice generation
 - [ ] Tax reporting

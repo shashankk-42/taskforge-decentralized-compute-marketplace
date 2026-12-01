@@ -1,0 +1,189 @@
+name: Deploy TaskForge pilot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: taskforge-pilot-deploy
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-southeast-2
+  CDK_DEFAULT_REGION: ap-southeast-2
+  TASKFORGE_EPHEMERAL_DEMO: "true"
+  GITHUB_REPOSITORY: ${{ github.repository }}
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Require the read-only plan role
+        shell: bash
+        run: test -n "${{ vars.AWS_PLAN_ROLE_ARN }}" || { echo "Set repository variable AWS_PLAN_ROLE_ARN from the Foundation stack output." >&2; exit 1; }
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ap-southeast-2
+      - name: Verify deployment target and current app origin
+        shell: bash
+        run: |
+          aws sts get-caller-identity
+          plan="$(aws freetier get-account-plan-state --output json)"
+          plan_type="$(jq -r '.accountPlanType' <<<"$plan")"
+          credits="$(jq -r '.accountPlanRemainingCredits.amount' <<<"$plan")"
+          if [[ "$plan_type" != "FREE" ]] || ! awk -v c="$credits" 'BEGIN { exit !(c > 0) }'; then
+            echo "Deployment stopped: TaskForge requires the active Free plan with remaining credits." >&2
+            exit 1
+          fi
+          echo "AWS plan: $plan_type; remaining credits: \$$credits"
+          origin="$(aws cloudformation describe-stacks --stack-name TaskForgeApplication --query 'Stacks[0].Outputs[?OutputKey==`TaskForgeUrl`].OutputValue | [0]' --output text 2>/dev/null || true)"
+          if [[ -n "$origin" && "$origin" != "None" ]]; then
+            echo "TASKFORGE_PUBLIC_APP_ORIGIN=$origin" >> "$GITHUB_ENV"
+          fi
+      - name: Create reviewable CDK diff
+        working-directory: infra
+        shell: bash
+        run: |
+          set -o pipefail
+          pnpm exec cdk diff --method=template TaskForgeFoundation TaskForgeApplication 2>&1 | tee ../cdk-diff.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: taskforge-cdk-diff-${{ github.sha }}
+          path: cdk-diff.txt
+          if-no-files-found: error
+          retention-days: 7
+      - name: Summarize planned commit
+        run: |
+          {
+            echo "### TaskForge deployment plan"
+            echo "Commit: \`$GITHUB_SHA\`"
+            echo "Region: \`$AWS_REGION\`"
+            echo "Review the CDK diff artifact before approving the protected deployment job."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: taskforge-pilot
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Require the deployment role
+        shell: bash
+        run: test -n "${{ vars.AWS_DEPLOY_ROLE_ARN }}" || { echo "Set repository variable AWS_DEPLOY_ROLE_ARN from the Foundation stack output." >&2; exit 1; }
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-southeast-2
+      - name: Verify deployment identity and current app origin
+        shell: bash
+        run: |
+          aws sts get-caller-identity
+          plan="$(aws freetier get-account-plan-state --output json)"
+          plan_type="$(jq -r '.accountPlanType' <<<"$plan")"
+          credits="$(jq -r '.accountPlanRemainingCredits.amount' <<<"$plan")"
+          if [[ "$plan_type" != "FREE" ]] || ! awk -v c="$credits" 'BEGIN { exit !(c > 0) }'; then
+            echo "Deployment stopped: TaskForge requires the active Free plan with remaining credits." >&2
+            exit 1
+          fi
+          echo "AWS plan: $plan_type; remaining credits: \$$credits"
+          origin="$(aws cloudformation describe-stacks --stack-name TaskForgeApplication --query 'Stacks[0].Outputs[?OutputKey==`TaskForgeUrl`].OutputValue | [0]' --output text 2>/dev/null || true)"
+          if [[ -n "$origin" && "$origin" != "None" ]]; then
+            echo "TASKFORGE_PUBLIC_APP_ORIGIN=$origin" >> "$GITHUB_ENV"
+          fi
+      - name: Recheck CDK diff before changes
+        working-directory: infra
+        run: pnpm exec cdk diff TaskForgeFoundation TaskForgeApplication
+      - name: Deploy foundation and ECR repositories
+        working-directory: infra
+        run: pnpm exec cdk deploy TaskForgeFoundation --require-approval never
+      - uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push immutable commit images
+        shell: bash
+        run: |
+          registry="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.${AWS_REGION}.amazonaws.com"
+          for service in api worker web; do
+            repository="taskforge-${service}"
+            if aws ecr describe-images --repository-name "$repository" --image-ids "imageTag=${IMAGE_TAG}" >/dev/null 2>&1; then
+              echo "$repository:$IMAGE_TAG already exists; reusing immutable image."
+              continue
+            fi
+            docker build -f "docker/${service}.Dockerfile" -t "$registry/$repository:$IMAGE_TAG" .
+            docker push "$registry/$repository:$IMAGE_TAG"
+          done
+      - name: Deploy application stack
+        working-directory: infra
+        run: pnpm exec cdk deploy TaskForgeApplication --require-approval never
+      - name: Set exact CloudFront origin for S3 CORS and browser sessions
+        shell: bash
+        run: |
+          url="$(aws cloudformation describe-stacks --stack-name TaskForgeApplication --query 'Stacks[0].Outputs[?OutputKey==`TaskForgeUrl`].OutputValue | [0]' --output text)"
+          test -n "$url" && test "$url" != "None"
+          echo "TASKFORGE_PUBLIC_APP_ORIGIN=$url" >> "$GITHUB_ENV"
+      - name: Deploy exact-origin S3 CORS configuration
+        working-directory: infra
+        run: |
+          pnpm exec cdk diff TaskForgeFoundation
+          pnpm exec cdk deploy TaskForgeFoundation --require-approval never
+      - name: Redeploy application with canonical browser origin
+        working-directory: infra
+        run: |
+          pnpm exec cdk diff TaskForgeApplication
+          pnpm exec cdk deploy TaskForgeApplication --require-approval never
+      - name: Apply Prisma migrations
+        shell: bash
+        run: |
+          outputs="$(aws cloudformation describe-stacks --stack-name TaskForgeApplication --query 'Stacks[0].Outputs' --output json)"
+          cluster="$(jq -r '.[] | select(.OutputKey=="EcsClusterName") | .OutputValue' <<<"$outputs")"
+          task_definition="$(jq -r '.[] | select(.OutputKey=="MigrationTaskDefinitionArn") | .OutputValue' <<<"$outputs")"
+          subnets="$(jq -r '.[] | select(.OutputKey=="PrivateSubnetIds") | .OutputValue' <<<"$outputs")"
+          security_group="$(jq -r '.[] | select(.OutputKey=="TaskSecurityGroupId") | .OutputValue' <<<"$outputs")"
+          network="$(jq -cn --arg subnet_csv "$subnets" --arg sg "$security_group" '{awsvpcConfiguration:{subnets:($subnet_csv|split(",")),securityGroups:[$sg],assignPublicIp:"DISABLED"}}')"
+          task="$(aws ecs run-task --cluster "$cluster" --task-definition "$task_definition" --launch-type FARGATE --network-configuration "$network" --query 'tasks[0].taskArn' --output text)"
+          test -n "$task" && test "$task" != "None"
+          aws ecs wait tasks-stopped --cluster "$cluster" --tasks "$task"
+          exit_code="$(aws ecs describe-tasks --cluster "$cluster" --tasks "$task" --query 'tasks[0].containers[0].exitCode' --output text)"
+          if [[ "$exit_code" != "0" ]]; then
+            aws ecs describe-tasks --cluster "$cluster" --tasks "$task" --output json
+            exit 1
+          fi
+      - name: Wait for ECS services
+        shell: bash
+        run: |
+          outputs="$(aws cloudformation describe-stacks --stack-name TaskForgeApplication --query 'Stacks[0].Outputs' --output json)"
+          cluster="$(jq -r '.[] | select(.OutputKey=="EcsClusterName") | .OutputValue' <<<"$outputs")"
+          services="$(jq -r '[.[] | select(.OutputKey|IN("WebServiceName","ApiServiceName","WorkerServiceName")) | .OutputValue] | join(" ")' <<<"$outputs")"
+          aws ecs wait services-stable --cluster "$cluster" --services $services
+      - name: Publish deployed URL
+        shell: bash
+        run: |
+          url="$(aws cloudformation describe-stacks --stack-name TaskForgeApplication --query 'Stacks[0].Outputs[?OutputKey==`TaskForgeUrl`].OutputValue | [0]' --output text)"
+          echo "TaskForge pilot deployed at $url in $AWS_REGION" >> "$GITHUB_STEP_SUMMARY"
