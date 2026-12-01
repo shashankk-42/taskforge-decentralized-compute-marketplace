@@ -198,15 +198,15 @@ export class FoundationStack extends Stack {
     // CloudFront supplies the pilot's HTTPS hostname and certificate.
 
     if (props.githubRepository) {
-      const provider = new iam.OpenIdConnectProvider(this, "GitHubActionsProvider", {
+      const provider = new iam.CfnOIDCProvider(this, "GitHubActionsProvider", {
         url: "https://token.actions.githubusercontent.com",
-        clientIds: ["sts.amazonaws.com"],
-        thumbprints: ["6938fd4d98bab03faadb97b34396831e3780aea1"]
+        clientIdList: ["sts.amazonaws.com"],
+        thumbprintList: ["6938fd4d98bab03faadb97b34396831e3780aea1"]
       });
       this.githubDeploymentRole = new iam.Role(this, "GitHubActionsDeploymentRole", {
         roleName: "TaskForgeGitHubActionsDeploy",
         assumedBy: new iam.FederatedPrincipal(
-          provider.openIdConnectProviderArn,
+          provider.attrArn,
           {
             StringEquals: { "token.actions.githubusercontent.com:aud": "sts.amazonaws.com" },
             StringLike: { "token.actions.githubusercontent.com:sub": `repo:${props.githubRepository}:environment:taskforge-pilot` }
@@ -259,7 +259,7 @@ export class FoundationStack extends Stack {
       this.githubPlanRole = new iam.Role(this, "GitHubActionsPlanRole", {
         roleName: "TaskForgeGitHubActionsPlan",
         assumedBy: new iam.FederatedPrincipal(
-          provider.openIdConnectProviderArn,
+          provider.attrArn,
           {
             StringEquals: { "token.actions.githubusercontent.com:aud": "sts.amazonaws.com" },
             StringLike: { "token.actions.githubusercontent.com:sub": `repo:${props.githubRepository}:ref:refs/heads/main` }
