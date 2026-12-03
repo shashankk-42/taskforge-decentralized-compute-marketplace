@@ -60,7 +60,7 @@ export function GpuInstanceCard({ lender }: GpuInstanceCardProps) {
         </div>
         {lender.status === "online" ? (
           <Link
-            href={`/borrower?lenderId=${lender.id}`}
+            href={`/login/borrower?lenderId=${encodeURIComponent(lender.id)}`}
             className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-slate-900 shadow-glow transition hover:-translate-y-0.5"
           >
             Rent GPU

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { loginAsDemoBorrower, loginUser } from "@/lib/api";
@@ -8,7 +9,7 @@ import { setToken, getToken, getUser } from "@/lib/auth-store";
 
 type LoginRole = "BORROWER" | "LENDER" | "ADMIN";
 
-export function LoginClient({ role }: { role: LoginRole }) {
+export function LoginClient({ role, lenderId }: { role: LoginRole; lenderId?: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -17,7 +18,10 @@ export function LoginClient({ role }: { role: LoginRole }) {
   const isLender = role === "LENDER";
   const isAdmin = role === "ADMIN";
   const isBorrower = role === "BORROWER";
-  const destination = isLender ? "/lender/pending-jobs" : isAdmin ? "/admin" : "/borrower";
+  const borrowerDestination = (lenderId
+    ? `/borrower?lenderId=${encodeURIComponent(lenderId)}`
+    : "/borrower") as Route;
+  const destination = isLender ? "/lender/pending-jobs" : isAdmin ? "/admin" : borrowerDestination;
 
   useEffect(() => {
     if (getToken() && getUser()?.role === role) router.replace(destination);
@@ -44,7 +48,7 @@ export function LoginClient({ role }: { role: LoginRole }) {
     try {
       const result = await loginAsDemoBorrower();
       setToken(result.user);
-      router.replace("/borrower");
+      router.replace(borrowerDestination);
     } catch (loginError) {
       setError(loginError instanceof Error ? loginError.message : "Demo sign-in failed");
     } finally {
