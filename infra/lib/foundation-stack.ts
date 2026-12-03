@@ -238,7 +238,7 @@ export class FoundationStack extends Stack {
       }));
       this.githubDeploymentRole.addToPolicy(new iam.PolicyStatement({
         actions: [
-          "ecr:BatchCheckLayerAvailability", "ecr:CompleteLayerUpload", "ecr:InitiateLayerUpload",
+          "ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:CompleteLayerUpload", "ecr:InitiateLayerUpload",
           "ecr:PutImage", "ecr:UploadLayerPart", "ecr:DescribeRepositories", "ecr:DescribeImages"
         ],
         resources: [this.apiRepository.repositoryArn, this.workerRepository.repositoryArn, this.webRepository.repositoryArn]
