@@ -383,14 +383,14 @@ function TransactionHistory({ token, refresh }: { token: string; refresh: number
       )}
 
       {!loading && txns.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-slate-200">
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-xl border border-slate-200">
+          <table className="w-full min-w-[480px] text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                 <th className="px-4 py-3">Type</th>
                 <th className="px-4 py-3 text-right">Amount</th>
                 <th className="px-4 py-3 text-right">Balance After</th>
-                <th className="px-4 py-3 text-right hidden sm:table-cell">Date</th>
+                <th className="px-4 py-3 text-right">Date</th>
               </tr>
             </thead>
             <tbody>
@@ -408,7 +408,7 @@ function TransactionHistory({ token, refresh }: { token: string; refresh: number
                         : `-${fmt(tx.amount)}`}
                     </td>
                     <td className="px-4 py-3 text-right font-mono text-slate-700">{fmt(tx.balanceAfter)}</td>
-                    <td className="px-4 py-3 text-right text-slate-400 hidden sm:table-cell">{fmtDate(tx.createdAt)}</td>
+                    <td className="px-4 py-3 text-right text-slate-400">{fmtDate(tx.createdAt)}</td>
                   </tr>
                 );
               })}
@@ -540,7 +540,7 @@ export function WalletClient() {
   return (
     <div className="space-y-6">
       {/* Signed-in pill */}
-      <div className="flex items-center justify-between rounded-2xl border border-cyan-200 bg-cyan-50 px-5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-200 bg-cyan-50 px-5 py-3">
         <p className="text-sm text-cyan-800">
           ✅ Signed in as <strong>{getUser()?.email}</strong>
         </p>
@@ -556,7 +556,7 @@ export function WalletClient() {
       {walletError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{walletError}</p>}
       <BalanceCards wallet={wallet} stats={stats} loading={walletLoading} />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         {isBorrower ? (
           <TopupPanel token={token} onSuccess={handleTopupSuccess} />
         ) : (

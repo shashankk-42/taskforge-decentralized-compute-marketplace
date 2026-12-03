@@ -1,5 +1,6 @@
 "use client";
 
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { API_BASE, fetchMarketplace, fetchJobs, submitJob, downloadJobResults, loginAsDemoBorrower, logoutUser, type MarketplaceLender, type Job } from "@/lib/api";
@@ -196,7 +197,7 @@ function NewJobForm({
   }
 
   return (
-    <form id="new-job-form" onSubmit={handleSubmit} className="tf-card space-y-5">
+    <form id="new-job-form" onSubmit={handleSubmit} className="tf-card min-w-0 space-y-5">
       <div className="border-b border-slate-200 pb-4">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">Configure compute</p>
         <h2 className="mt-2 text-xl font-bold text-slate-900">New training job</h2>
@@ -250,7 +251,7 @@ function NewJobForm({
         ) : (
           <select
             id="gpu-select"
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent"
+            className="mt-1 block w-full min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent"
             value={selectedLender}
             onChange={(e) => setSelectedLender(e.target.value)}
           >
@@ -267,7 +268,6 @@ function NewJobForm({
           Selected by default: {lender?.gpuModel}
         </p>
       )}
-
       {/* Cost estimate */}
       {lender && (
         <div className="flex items-center gap-3 rounded-xl border border-teal-100 bg-teal-50 px-4 py-3 text-sm">
@@ -502,7 +502,9 @@ function JobHistory({ token, refresh }: { token: string; refresh: number }) {
               </div>
               <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-600">
                 <span>⏱ {job.estimatedMinutes} min est.</span>
-                <span>💰 {fmt(job.totalCredits)} locked</span>
+                <span>
+                  💰 {fmt(job.totalCredits)} {job.escrowStatus === "LOCKED" ? "locked" : job.escrowStatus === "RELEASED" ? "paid" : "refunded"}
+                </span>
                 <span>📁 {job.escrowStatus}</span>
                 {job.lender?.gpuModel && <span>🖥 GPU: {job.lender.gpuModel}</span>}
                 {job.lenderId && !job.lender?.gpuModel && <span>🖥 Assigned GPU: {job.lenderId.slice(0, 12)}…</span>}
@@ -580,7 +582,11 @@ export function BorrowerClient() {
         </button>
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+      <a href="/wallet" className="inline-flex w-full items-center justify-center rounded-xl border border-teal-700 px-5 py-3 text-sm font-semibold text-teal-800 transition hover:bg-teal-50 sm:w-auto">
+        Wallet &amp; credits <span aria-hidden="true" className="ml-2">→</span>
+      </a>
+
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
         <NewJobForm
           token={token}
           onSubmitted={() => setRefreshKey((k) => k + 1)}

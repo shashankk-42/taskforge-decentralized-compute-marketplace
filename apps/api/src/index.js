@@ -14,11 +14,6 @@ import { Server as SocketIOServer } from "socket.io";
 import { PrismaClient } from "@prisma/client";
 import { Queue } from "bullmq";
 import Redis from "ioredis";
-import { authRouter } from "./routes/auth.js";
-import { jobsRouter } from "./routes/jobs.js";
-import { walletRouter } from "./routes/wallet.js";
-import { webhookRouter } from "./routes/webhooks.js";
-import { lendersRouter } from "./routes/lenders.js";
 
 if (!process.env.DATABASE_URL && process.env.DB_HOST && process.env.DB_USER && process.env.DB_PASSWORD) {
   const ssl = process.env.DB_SSL === "true" ? "&sslmode=require" : "";
@@ -27,6 +22,16 @@ if (!process.env.DATABASE_URL && process.env.DB_HOST && process.env.DB_USER && p
 if (!process.env.REDIS_URL && process.env.REDIS_HOST && process.env.REDIS_PASSWORD) {
   process.env.REDIS_URL = `rediss://:${encodeURIComponent(process.env.REDIS_PASSWORD)}@${process.env.REDIS_HOST}:${process.env.REDIS_PORT || 6379}`;
 }
+
+// These routes import object-storage.js, which creates the S3 client from env
+// at module load. Import them only after the root .env has been loaded above.
+const [{ authRouter }, { jobsRouter }, { walletRouter }, { webhookRouter }, { lendersRouter }] = await Promise.all([
+  import("./routes/auth.js"),
+  import("./routes/jobs.js"),
+  import("./routes/wallet.js"),
+  import("./routes/webhooks.js"),
+  import("./routes/lenders.js")
+]);
 
 const prisma = new PrismaClient();
 const appOrigin = process.env.PUBLIC_APP_ORIGIN || (process.env.NODE_ENV === "production" ? null : "http://localhost:3000");

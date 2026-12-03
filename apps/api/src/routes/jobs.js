@@ -191,7 +191,12 @@ jobsRouter.get("/", requireUser, async (req, res, next) => {
 jobsRouter.get("/pending", requireLenderApiKey, async (req, res, next) => {
   try {
     const jobs = await req.app.get("prisma").job.findMany({
-      where: { lenderId: req.lender.id, status: "RUNNING", acceptedAt: { not: null } },
+      where: {
+        lenderId: req.lender.id,
+        status: "RUNNING",
+        acceptedAt: { not: null },
+        trainUploadedAt: { not: null }
+      },
       orderBy: { queuedAt: "asc" }
     });
     res.json({ ok: true, jobs });

@@ -19,7 +19,7 @@ from rich import print
 
 app = typer.Typer(help="TaskForge lender CLI")
 CONFIG_DIR = Path.home() / ".taskforge"
-CONFIG_FILE = CONFIG_DIR / "credentials.json"
+CONFIG_FILE = Path(os.getenv("TASKFORGE_CREDENTIALS_FILE", CONFIG_DIR / "credentials.json")).expanduser()
 API_URL = os.getenv("TASKFORGE_API_URL", "http://localhost:4000/api/v1").rstrip("/")
 JOB_IMAGE = os.getenv("TASKFORGE_JOB_IMAGE") or "taskforge-gpu:local"
 
